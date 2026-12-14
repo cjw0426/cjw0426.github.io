@@ -13,7 +13,7 @@
   <meta property="og:image" content="https://cjw0426.github.io/StreamDuo/assets/Fig2-ab.png">
   <link rel="preload" href="assets/fonts/inter.woff2" as="font" type="font/woff2" crossorigin>
   <link rel="preload" href="assets/fonts/playfair-display.woff2" as="font" type="font/woff2" crossorigin>
-  <link rel="stylesheet" href="style.css?v=type1">
+  <link rel="stylesheet" href="style.css?v=hero3">
   <script defer src="results.js"></script>
   <script defer src="demo.js?v=panels2"></script>
 </head>
@@ -26,7 +26,7 @@
         <a href="#method">Method</a>
         <a href="#data">Data</a>
         <a href="#results">Results</a>
-        <a href="#resources">Resources</a>
+        <a href="#bibtex">BibTeX</a>
         <a href="#demo">Cases</a>
       </nav>
     </div>
@@ -36,14 +36,36 @@
       <!-- Innovation Tower photograph from PolyU-VCLab / WorldGround3D-page, static/images/polyu-innovation-tower.jpg -->
       <img class="tower" src="assets/tower.jpg" alt="" fetchpriority="high">
       <div class="wrap stage">
-        <h1><span class="project-name">Stream<span>Duo</span></span>
-          <span class="paper-title">Harmonizing <em>Past and Present</em></span>
-        </h1>
-        <p class="subtitle">Streaming Video Understanding via Complementary <span style="white-space:nowrap">On-Policy</span> Self-Distillation</p>
-        <div class="actions">
-          <a class="primary" href="#method">Method ↓</a>
-          <a href="#results">Results</a>
-          <a href="#demo">Case studies</a>
+        <div class="intro">
+          <p class="eyebrow">Streaming video understanding</p>
+          <h1><span class="project-name">Stream<span>Duo</span></span>
+            <span class="paper-title">Harmonizing <em>Past and Present</em></span>
+          </h1>
+          <p class="subtitle">StreamDuo remembers earlier events through short captions and keeps the latest four frames in view. Two teachers help one reader learn when to use each source.</p>
+          <div class="actions" id="resources" role="group" aria-label="Project resources">
+            <a class="primary" href="#demo"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 4l13 8-13 8Z"/></svg>Case studies</a>
+            <a href="#data"><svg viewBox="0 0 24 24" aria-hidden="true"><ellipse cx="12" cy="5" rx="9" ry="3"/><path d="M3 5v14c0 4 18 4 18 0V5M3 12c0 4 18 4 18 0"/></svg>StreamDuo 56K</a>
+            <a href="#bibtex"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 3h10l4 4v14H5ZM9 11h6m-6 5h5"/></svg>BibTeX</a>
+          </div>
+          <p class="availability">Code, reader adapters and training annotations are pending release.</p>
+        </div>
+        <div class="scores" role="group" aria-label="Benchmark results by model size">
+          <a href="#results" data-bench="0">
+            <span>OVO-Bench</span><strong>72.65<small>%</small></strong>
+            <span>StreamDuo-4B</span>
+          </a>
+          <a href="#results" data-bench="1">
+            <span>StreamingBench</span><strong>82.67<small>%</small></strong>
+            <span>StreamDuo-4B</span>
+          </a>
+          <a href="#results" data-bench="0">
+            <span>OVO-Bench</span><strong>74.51<small>%</small></strong>
+            <span>StreamDuo-8B</span>
+          </a>
+          <a href="#results" data-bench="1">
+            <span>StreamingBench</span><strong>83.31<small>%</small></strong>
+            <span>StreamDuo-8B</span>
+          </a>
         </div>
       </div>
     </div>
@@ -68,12 +90,6 @@
         </div>
       </div>
     </div>
-    <div class="wrap highlights">
-      <a href="#results" data-bench="0"><strong>74.51<small>%</small></strong> OVO-Bench <span>8B</span></a>
-      <a href="#results" data-bench="1"><strong>83.31<small>%</small></strong> StreamingBench <span>8B</span></a>
-      <a href="#data"><strong>56,081</strong> Training questions</a>
-    </div>
-
     <section id="method">
       <p class="eyebrow">Method</p>
       <h2>Caption the past. Keep the present in view.</h2>
@@ -139,14 +155,9 @@
       <details><summary>Task abbreviations</summary><dl id="tasks"></dl></details>
     </section>
 
-    <section id="resources">
-      <h2>Resources</h2>
-      <dl class="resource-grid">
-        <div><dt><a href="#method">Code and models</a></dt><dd>Inference code, training scripts and reader adapters are pending release.</dd></div>
-        <div><dt><a href="#data">StreamDuo 56K</a></dt><dd>Explore the three supervision routes. Annotations are pending release.</dd></div>
-        <div><dt><a href="#results">Benchmark results</a></dt><dd>Compare both benchmarks, ablations, latency and backbone transfer.</dd></div>
-      </dl>
-      <div id="bibtex" class="citation">
+    <section id="bibtex">
+      <h2>Citation</h2>
+      <div class="citation">
         <div><h3>BibTeX</h3><button id="copy" type="button">Copy BibTeX</button></div>
         <pre id="citation">@misc{chen2026streamduo,
   title = {Harmonizing Past and Present: Streaming Video Understanding via Complementary On-Policy Self-Distillation},
