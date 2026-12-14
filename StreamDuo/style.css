@@ -102,7 +102,7 @@ dd { margin: 0; }
 .route-grid dt, .resource-grid dt { font-weight: 700; }
 .route-grid strong { font: 600 2.35rem/1.24 var(--serif); font-variant-numeric: tabular-nums; }
 .route-grid code { margin-left: .5rem; padding: .2rem .36rem; border-radius: .2rem; background: white; }
-.route-grid p, .resource-grid dd { margin-top: .28rem; color: var(--muted); }
+.resource-grid dd { margin-top: .28rem; color: var(--muted); }
 .history { color: var(--history); }
 .realtime { color: var(--realtime); }
 .both { color: var(--both); }
@@ -128,7 +128,7 @@ footer a { color: var(--gold); }
   nav { width: 100%; gap: .8rem; flex-wrap: wrap; font-size: .77rem; }
   html { scroll-padding-top: 5.25rem; }
   h1 { font-size: clamp(2.4rem,11vw,3.4rem); }
-  .method-grid, .route-grid, .resource-grid { grid-template-columns: 1fr; }
+  .method-grid, .resource-grid { grid-template-columns: 1fr; }
   #scores th[scope="row"] { white-space: normal; min-width: 7.4rem; }
 }
 .brand,.logos,.byline,.highlights {display:flex;align-items:center}
@@ -163,8 +163,8 @@ sup {color:var(--maroon)}
 figure {margin:1.6rem 0 2.1rem}
 .enlarge {display:block;cursor:zoom-in;background:white}
 figure img {width:100%;height:auto;display:block}
-figcaption {font-size:.85rem;color:var(--muted);margin-top:.65rem}
-figcaption b {color:var(--maroon);margin-right:.6rem}
+figcaption {font-size:clamp(.9rem,1.12vw,1rem);color:var(--muted);margin-top:1rem;line-height:1.6}
+figcaption b {color:var(--ink);font-weight:700}
 #demo figure {margin:1rem 0}
 #demo .enlarge {padding:1%;border:1px solid var(--line);border-radius:.55rem}
 dialog {border:none;border-radius:.65rem;max-width:96vw;padding:.7rem}
@@ -231,12 +231,37 @@ dialog img {display:block;width:clamp(65rem,90vw,115rem)}
 }
 
 .method-art { max-width: 59rem; margin-inline: auto; }
-.data-panels { display: grid; grid-template-columns: 1fr 1fr; gap: 1.4rem; }
-.data-panels figure { margin: 0; background: white; padding: 1rem; border: 1px solid var(--line); border-radius: .6rem; }
-.data-panels figcaption { padding-inline: .5rem; }
-.data-panels code { color: var(--maroon); font-weight: bold; }
+
+/* The original headings occupy 54 pixels in each 719px-wide export.
+   Align the diagram bodies by their remaining heights, without stretching. */
+.data-figure { margin: 1.5rem 0; }
+.data-panels {
+  display: grid;
+  grid-template-columns: minmax(0,401fr) minmax(0,536fr);
+  gap: clamp(.45rem,2vw,1.8rem);
+  background: white;
+  padding: clamp(.35rem,2.1vw,1.6rem);
+  border: 1px solid var(--line);
+  border-radius: .75rem;
+}
+.data-panels h3 { font: 650 clamp(.74rem,2vw,1.23rem)/1.3 var(--sans); text-align:center; margin:.35rem 0 .8rem; letter-spacing:-.025em; }
+.data-panels .enlarge { display:flex; align-items:flex-end; overflow:hidden; aspect-ratio:719 / 536; }
+.data-panels > div+div .enlarge { aspect-ratio:719 / 401; }
+.data-panels img { flex:none; }
+.data-figure code { color:var(--maroon); font-weight:700; }
+.route-grid { gap:clamp(.45rem,2vw,1.8rem); }
+.route-grid > div { border-top:2px solid currentColor; padding-top:.7rem; }
+.route-grid dt { font-size:clamp(.82rem,1.7vw,1.05rem); }
+.route-grid dd { display:flex; align-items:center; gap:.5rem; flex-wrap:wrap; }
+.route-grid strong { font-size:clamp(1.4rem,4.5vw,2.35rem); }
+.route-grid code { margin:0; font-size:.82rem; }
 dialog:has(img[data-panel]) img { width: min(45rem, max(36rem, 88vw)); }
-@media(max-width:46rem) {
-  .data-panels { grid-template-columns: 1fr; gap: 1rem; }
-  .data-panels figure { padding: .6rem; }
+@media(max-width:35rem) {
+ .data-panels h3 { display:grid; align-items:center; min-height:2.6em; margin-bottom:.28rem; }
+ .route-grid dd { flex-direction:column; align-items:start; gap:.25rem; }
+ .route-grid code { font-size:.75rem; }
+}
+/* Omit the paper's panel letters from the 1541 × 1045 method illustration. */
+.method-art img, dialog img[src$="Fig2-ab.png"] {
+  clip-path: polygon(4.5% 0,100% 0,100% 100%,0 100%,0 60.7%,4.5% 60.7%,4.5% 56.6%,0 56.6%,0 4.8%,4.5% 4.8%);
 }

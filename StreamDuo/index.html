@@ -11,9 +11,9 @@
   <link rel="icon" href="assets/vclab-logo.jpg">
   <link rel="canonical" href="https://cjw0426.github.io/StreamDuo/">
   <meta property="og:image" content="https://cjw0426.github.io/StreamDuo/assets/Fig2-ab.png">
-  <link rel="stylesheet" href="style.css">
+  <link rel="stylesheet" href="style.css?v=panels2">
   <script defer src="results.js"></script>
-  <script defer src="demo.js"></script>
+  <script defer src="demo.js?v=panels2"></script>
 </head>
 <body id="top">
   <a class="skip" href="#main">Skip to content</a>
@@ -77,7 +77,7 @@
       <p class="lead">StreamDuo answers questions using only observations available at query time. Independent clip captions retain earlier events, while the latest four frames preserve visual details.</p>
       <figure class="method-art">
         <a class="enlarge" aria-haspopup="dialog" href="assets/Fig2-ab.png"><img src="assets/Fig2-ab.png" width="1541" height="1045" alt="StreamDuo combines caption memory with recent frames at inference. During training, two frozen teacher views supervise one reader."></a>
-        <figcaption><b>Figure 2(a–b)</b> The reader combines past and present at inference and learns from each view during training.</figcaption>
+        <figcaption><b>StreamDuo in action.</b> A caption records the pilot’s white headphones, letting the reader answer even when the recent frames no longer show them. During training, the reader learns from captions and recent frames through separate teacher views.</figcaption>
       </figure>
       <div class="method-grid">
         <article>
@@ -91,28 +91,31 @@
       </div>
       <figure>
         <a class="enlarge" aria-haspopup="dialog" href="assets/Fig1.png"><img src="assets/Fig1.png" loading="lazy" width="1840" height="347" alt="Layer-wise logit margins, probe gains and attention on OVO-Bench"></a>
-        <figcaption><b>Figure 1</b> With the same four recent frames, caption memory strengthens recall and concentrates attention on recent observations.</figcaption>
+        <figcaption><b>How memory affects attention.</b> On OVO-Bench, the 8B reader recalls earlier events more accurately with captions than with sampled frames. Its attention also concentrates on fewer regions of the recent frames.</figcaption>
       </figure>
     </section>
 
     <section id="data">
       <p class="eyebrow">Training data</p>
       <h2>StreamDuo 56K</h2>
-      <p class="lead">Each of the 56,081 questions has an H, R or Both label. Routing checks the answer from captions alone, recent frames alone, and both inputs together, in that order.</p>
-      <div class="data-panels">
-        <figure>
-          <a class="enlarge" aria-haspopup="dialog" href="assets/Fig2-c.png"><img src="assets/Fig2-c.png" width="719" height="590" loading="lazy" alt="StreamDuo 56K questions grouped by teacher route and question type"></a>
-          <figcaption><b>Figure 2(c)</b> The inner ring shows the teacher route. The outer rings break each route down by question type and count.</figcaption>
-        </figure>
-        <figure>
-          <a class="enlarge" aria-haspopup="dialog" href="assets/Fig2-d.png"><img src="assets/Fig2-d.png" width="719" height="455" loading="lazy" alt="Comparing predicted answers with the gold label assigns each question to History, Realtime or Both"></a>
-          <figcaption><b>Figure 2(d)</b> Each bit records whether the answer matches the gold label. For example, <code>011</code> means the reader answered correctly with recent frames and with both inputs together.</figcaption>
-        </figure>
-      </div>
+      <p class="lead">Each of the 56,081 training questions receives guidance from the history teacher, the realtime teacher or both.</p>
+      <figure class="data-figure">
+        <div class="data-panels">
+          <div>
+            <h3>Dataset composition</h3>
+            <a class="enlarge" aria-haspopup="dialog" href="assets/Fig2-c.png"><img src="assets/Fig2-c.png" width="719" height="590" loading="lazy" alt="Question counts by teacher assignment and question type"></a>
+          </div>
+          <div>
+            <h3>Evidence-based routing</h3>
+            <a class="enlarge" aria-haspopup="dialog" href="assets/Fig2-d.png"><img src="assets/Fig2-d.png" width="719" height="455" loading="lazy" alt="Three answer checks determine which teacher provides supervision"></a>
+          </div>
+        </div>
+        <figcaption><b>How we assign teachers.</b> We check the reader’s answer against the gold label using captions alone, recent frames alone and both together. The three checks determine which teacher supervises each question. For example, <code>011</code> means only the last two checks passed, so the realtime teacher provides supervision.</figcaption>
+      </figure>
       <dl class="route-grid">
-        <div class="history"><dt>H · History</dt><dd><strong>9,813</strong><code>101</code><p>Captions and the combined input support the answer.</p></dd></div>
-        <div class="realtime"><dt>R · Realtime</dt><dd><strong>28,244</strong><code>011</code><p>Recent frames and the combined input support the answer.</p></dd></div>
-        <div class="both"><dt>Both · History and Realtime</dt><dd><strong>18,024</strong><code>111</code><p>Each individual input and the combined input support the answer.</p></dd></div>
+        <div class="history"><dt>History</dt><dd><strong>9,813</strong><code>101</code></dd></div>
+        <div class="realtime"><dt>Realtime</dt><dd><strong>28,244</strong><code>011</code></dd></div>
+        <div class="both"><dt>Both</dt><dd><strong>18,024</strong><code>111</code></dd></div>
       </dl>
     </section>
 
@@ -160,7 +163,7 @@
       <noscript><p class="note">Enable JavaScript to switch cases and inspect the recorded predictions.</p></noscript>
       <figure>
         <a class="enlarge" aria-haspopup="dialog" id="case-link" href="assets/case_ovo_backward.png"><img id="case-art" loading="lazy" src="assets/case_ovo_backward.png" width="1840" height="921" alt="Hat rack"></a>
-        <figcaption><b id="case-number">Figure S8</b> <span id="case-title">Hat rack</span></figcaption>
+        <figcaption><b id="case-title">Hat rack.</b> <span id="case-description">Changing the caption from a hat rack to a shelf changes the answer from C to B.</span></figcaption>
       </figure>
       <div class="case-card" aria-live="polite">
         <div>

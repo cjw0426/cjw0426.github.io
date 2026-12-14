@@ -1,6 +1,7 @@
 const cases = [
   {
     label: "Hat rack",
+    description: "Changing the caption from a hat rack to a shelf changes the answer from C to B.",
     source: "OVO-Bench · Backward Tracing",
     question: "Where can the person put their hat?",
     captions: ["The historical caption describes hats on a stand.", "The altered caption puts the hats on a shelf."],
@@ -10,6 +11,7 @@ const cases = [
   },
   {
     label: "Taking out trash",
+    description: "Reversing the action in the caption makes the reader confuse removing a bag with putting one into the bin.",
     source: "OVO-Bench · Real-Time Visual Perception",
     question: "What is the woman doing with the trash bag?",
     captions: ["The caption says she removes a filled trash bag from the bin.", "The altered caption says she puts the bag into the bin."],
@@ -19,6 +21,7 @@ const cases = [
   },
   {
     label: "Opening word",
+    description: "The reader recalls “in” after the word disappears. Substituting “farm” in the caption changes its answer.",
     source: "StreamingBench · Real-Time Visual Understanding",
     question: "Which word first appeared on screen?",
     captions: ["The opening caption records the word “in”.", "The altered caption substitutes “farm” for “in”."],
@@ -28,6 +31,7 @@ const cases = [
   },
   {
     label: "Shirt color",
+    description: "Changing “dark t-shirt” to “white t-shirt” in the first caption shifts the reader’s answer from dark navy blue to white.",
     source: "StreamingBench · Real-Time Visual Understanding",
     question: "What color is the shirt of the man seen at the start?",
     captions: ["The historical caption describes the man wearing a dark shirt.", "The altered caption describes him wearing a white shirt."],
@@ -82,8 +86,8 @@ function showCase(index) {
   const asset = ["case_ovo_backward", "case_ovo_realtime", "case_streamingbench", "case_streamingbench_color"][index];
   byId("case-link").href = byId("case-art").src = "assets/" + asset + ".png";
   byId("case-art").alt = cases[index].question;
-  write("case-number", "Figure S" + (8 + index));
-  write("case-title", cases[index].label);
+  write("case-title", cases[index].label + ".");
+  write("case-description", cases[index].description);
   select("cases", index);
   write("case-source", cases[index].source);
   write("case-question", cases[index].question);
