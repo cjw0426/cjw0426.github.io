@@ -13,9 +13,9 @@
   <meta property="og:image" content="https://cjw0426.github.io/StreamDuo/assets/Fig2-ab.png">
   <link rel="preload" href="assets/fonts/inter.woff2" as="font" type="font/woff2" crossorigin>
   <link rel="preload" href="assets/fonts/playfair-display.woff2" as="font" type="font/woff2" crossorigin>
-  <link rel="stylesheet" href="style.css?v=replay5">
+  <link rel="stylesheet" href="style.css?v=motion7">
   <script defer src="results.js"></script>
-  <script defer src="player.js?v=paper6"></script>
+  <script defer src="player.js?v=motion7"></script>
   <script defer src="demo.js?v=paper6"></script>
   <script defer src="trace.js?v=replay5"></script>
 </head>
@@ -134,7 +134,7 @@
 
     <section id="demo">
       <p class="eyebrow">Interactive demo</p>
-      <h2>Replaying the helicopter scene</h2>
+      <h2>What changes when the reader remembers?</h2>
       <div id="stories" class="button-group" role="group" aria-label="Choose a demo" hidden></div>
       <div id="story">
         <p id="opening" class="lead"></p>
@@ -142,6 +142,7 @@
           <div>
             <div id="movie-player"></div>
             <div class="film-credit"><a id="movie-source" target="_blank" rel="noopener"></a><span id="movie-format"></span></div>
+            <button id="watch-clue" type="button"></button>
           </div>
           <div class="notebook">
             <div class="book-head"><h3>Caption memory</h3><span id="written"></span></div>
@@ -159,6 +160,7 @@
             <div><h3>Caption memory + recent frames</h3><p id="with"></p></div>
           </div>
           <p class="note" id="playback-note"></p>
+          <details id="raw-memory" hidden><summary>Inspect the four original model captions</summary><ol></ol></details>
         </div>
       </div>
       <noscript>Enable JavaScript to play the recorded examples.</noscript>
