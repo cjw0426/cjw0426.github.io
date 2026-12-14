@@ -98,7 +98,6 @@ summary { color: var(--maroon); cursor: pointer; font-size: .9rem; }
 #tasks div { display: flex; align-items: start; }
 #tasks dt { min-width: 3.2rem; font-weight: 700; }
 dd { margin: 0; }
-.distribution { height: .75rem; margin: 1.3rem 0; border-radius: .25rem; background: linear-gradient(90deg, var(--history) 17.5%, var(--realtime) 17.5% 67.86%, var(--both) 67.86%); }
 .route-grid, .resource-grid { grid-template-columns: repeat(3,minmax(0,1fr)); margin: 1.3rem 0 0; }
 .route-grid dt, .resource-grid dt { font-weight: 700; }
 .route-grid strong { font: 600 2.35rem/1.24 var(--serif); font-variant-numeric: tabular-nums; }
@@ -166,7 +165,6 @@ figure {margin:1.6rem 0 2.1rem}
 figure img {width:100%;height:auto;display:block}
 figcaption {font-size:.85rem;color:var(--muted);margin-top:.65rem}
 figcaption b {color:var(--maroon);margin-right:.6rem}
-figcaption span:last-child {color:var(--maroon);white-space:nowrap;margin-left:.5em}
 #demo figure {margin:1rem 0}
 #demo .enlarge {padding:1%;border:1px solid var(--line);border-radius:.55rem}
 dialog {border:none;border-radius:.65rem;max-width:96vw;padding:.7rem}
@@ -230,4 +228,15 @@ dialog img {display:block;width:clamp(65rem,90vw,115rem)}
  .actions a {font-size:clamp(.68rem,3.2vw,.85rem);padding:.6rem .52rem;text-align:center;flex:auto}
  .highlights span {display:block}
  .highlights span::before {content:""}
+}
+
+.method-art { max-width: 59rem; margin-inline: auto; }
+.data-panels { display: grid; grid-template-columns: 1fr 1fr; gap: 1.4rem; }
+.data-panels figure { margin: 0; background: white; padding: 1rem; border: 1px solid var(--line); border-radius: .6rem; }
+.data-panels figcaption { padding-inline: .5rem; }
+.data-panels code { color: var(--maroon); font-weight: bold; }
+dialog:has(img[data-panel]) img { width: min(45rem, max(36rem, 88vw)); }
+@media(max-width:46rem) {
+  .data-panels { grid-template-columns: 1fr; gap: 1rem; }
+  .data-panels figure { padding: .6rem; }
 }

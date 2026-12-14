@@ -216,6 +216,7 @@ for (const link of document.querySelectorAll(".enlarge")) {
     if (!viewer.showModal || event.metaKey || event.ctrlKey) return;
     event.preventDefault();
     const image = viewer.querySelector("img");
+    image.toggleAttribute("data-panel", Boolean(link.closest(".data-panels")));
     image.src = link.href;
     image.alt = link.querySelector("img").alt;
     viewer.showModal();
