@@ -104,13 +104,6 @@ function makePlayer(root, label, stampId) {
     ]
   };
   const stories = [{
-    ...movie, label:"The Secret Life of Walter Mitty",
-    intro:"Watch the scene move from the cockpit to the sea. Each caption appears once the model has seen the last sample in its clip.",
-    question:"What was the helicopter pilot wearing on his ears?",
-    recentAnswer:"Based on the provided images, it is not possible to determine what the helicopter pilot was wearing on his ears.",
-    answer:"Based on the recent observations, the helicopter pilot was wearing white headphones.",
-    note:"Caption excerpts and first sentences of recorded answers. The third caption records the white headphones."
-  }, {
       "name": "finals",
       "label": "Curry · 2022 NBA Finals",
       "title": "Game 6 · CCTV Sports",
@@ -148,6 +141,13 @@ function makePlayer(root, label, stampId) {
       "answer": "The name \"THOMPSON\" was printed above number 11 on the blue jersey, and the players in blue are celebrating their victory by huddling together and being surrounded by reporters and cameras.",
       "recentAnswer": "The name \"JAMES\" was printed above number 11, and the players in blue are celebrating their championship victory.",
       "note": "At 6 s, THOMPSON is visible above 11. The second caption retains this detail but misreads the seated player’s number as 35. The final four frames show the celebration."
+  }, {
+    ...movie, label:"The Secret Life of Walter Mitty",
+    intro:"Watch the scene move from the cockpit to the sea. Each caption appears once the model has seen the last sample in its clip.",
+    question:"What was the helicopter pilot wearing on his ears?",
+    recentAnswer:"Based on the provided images, it is not possible to determine what the helicopter pilot was wearing on his ears.",
+    answer:"Based on the recent observations, the helicopter pilot was wearing white headphones.",
+    note:"Caption excerpts and first sentences of recorded answers. The third caption records the white headphones."
   }];
   const get = id => document.getElementById(id);
   const player = makePlayer(get("movie-player"),"Demo");
