@@ -105,7 +105,7 @@ function makePlayer(root, label, stampId) {
     question:"What was the helicopter pilot wearing on his ears?",
     recentAnswer:"Based on the provided images, it is not possible to determine what the helicopter pilot was wearing on his ears.",
     answer:"Based on the recent observations, the helicopter pilot was wearing white headphones.",
-    note:"Caption excerpts and first sentences of recorded answers. The third caption contains the clue. The pilot is out of view in the four most recent frames."
+    note:"Caption excerpts and first sentences of recorded answers. The third caption records the white headphones."
   }];
   const get = id => document.getElementById(id);
   const player = makePlayer(get("movie-player"),"Demo");
@@ -122,7 +122,7 @@ function makePlayer(root, label, stampId) {
     get("query").textContent = item.question;
     get("without").textContent = item.recentAnswer;
     get("with").textContent = item.answer;
-    get("playback-note").textContent = "Training-free StreamDuo · Qwen3-VL-8B reader · Recorded replay. "+item.note;
+    get("playback-note").textContent = "Additional demonstration · Training-free StreamDuo · Qwen3-VL-8B reader. "+item.note;
     const lines = item.clips.map(([when],index)=>{
       const btn = document.createElement("button");
       btn.type="button";

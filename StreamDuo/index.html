@@ -15,8 +15,8 @@
   <link rel="preload" href="assets/fonts/playfair-display.woff2" as="font" type="font/woff2" crossorigin>
   <link rel="stylesheet" href="style.css?v=replay5">
   <script defer src="results.js"></script>
-  <script defer src="player.js?v=replay5"></script>
-  <script defer src="demo.js?v=replay5"></script>
+  <script defer src="player.js?v=paper6"></script>
+  <script defer src="demo.js?v=paper6"></script>
   <script defer src="trace.js?v=replay5"></script>
 </head>
 <body id="top">
@@ -45,7 +45,7 @@
           <h1><span class="project-name">Stream<span>Duo</span></span>
             <span class="paper-title">Harmonizing <em>Past and Present</em></span>
           </h1>
-          <p class="subtitle">How can a model remember what happened earlier without losing sight of what’s happening now? StreamDuo pairs <strong>caption memory</strong> with <strong>four recent frames</strong> and learns from each source through complementary self-distillation.</p>
+          <p class="subtitle">StreamDuo pairs compact <strong>caption memory</strong> for past events with <strong>raw recent frames</strong> for fine-grained perception. Duo Supervision distills these complementary views into a single reader through on-policy self-distillation.</p>
           <div class="actions" id="resources" role="group" aria-label="Project resources">
             <a class="primary" href="#demo"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 4l13 8-13 8Z"/></svg>Explore demo</a>
             <a href="#data"><svg viewBox="0 0 24 24" aria-hidden="true"><ellipse cx="12" cy="5" rx="9" ry="3"/><path d="M3 5v14c0 4 18 4 18 0V5M3 12c0 4 18 4 18 0"/></svg>StreamDuo 56K</a>
@@ -98,43 +98,43 @@
     </div>
     <section id="motivation">
       <p class="eyebrow">Motivation</p>
-      <h2>Why can remembering more hurt real-time perception?</h2>
-      <p class="lead">SimpleStream found that a few recent frames can outperform more elaborate streaming systems. Adding earlier frames helps a model recall the past, but can make it less accurate about what it sees now.</p>
-      <p class="hypothesis">Can we change this trade-off by changing <em>how we represent the past?</em></p>
+      <h2>The trade-off between past and present</h2>
+      <p class="lead">A streaming model must answer questions about an unbounded video stream with a fixed memory budget. SimpleStream showed that a few recent frames can outperform more elaborate memory systems. Extending the visual history improves long-term recall but can degrade real-time perception.</p>
+      <p class="hypothesis"><em>How can a streaming model effectively integrate historical context with recent frames so that past and present complement rather than interfere with each other?</em></p>
       <figure>
         <a class="enlarge" aria-haspopup="dialog" href="assets/Fig1.png"><img src="assets/Fig1.png" loading="lazy" width="1840" height="347" alt="Layer-wise logit margins, probe gains and attention on OVO-Bench"></a>
-        <figcaption><b>Changing only the history.</b> On OVO-Bench, we give Qwen3-VL-8B the same four recent frames in every condition. We compare recent frames alone with three forms of visual history and with historical captions.</figcaption>
+        <figcaption><b>Analysis of historical memory representations.</b> We keep the four recent frames fixed and vary how Qwen3-VL-8B receives the past on OVO-Bench. We compare recent frames alone with uniform, CLIP-selected and object-masked visual histories and with caption memory.</figcaption>
       </figure>
       <div class="findings">
-        <article><h3>Answer preference</h3><p>Visual history widens the logit margin over the strongest wrong answer for backward tracing but narrows it for real-time perception. Captions improve both margins, from 0.75 to 2.44 and from 7.55 to 8.55 at the final layer.</p></article>
-        <article><h3>Unused evidence</h3><p>On backward tracing, a linear probe improves on the model’s own accuracy by 14.16 points with CLIP-selected frames and 3.81 with captions. Visual history contains clues that the reader often fails to use.</p></article>
-        <article><h3>Attention to the present</h3><p>With captions, more attention reaches the recent frames than with visual history. Within those frames, attention is also more concentrated, as measured by lower normalized entropy.</p></article>
+        <article><h3>Logit margins</h3><p>We measure the gap between the correct option and its strongest distractor. All three visual histories widen this gap for backward tracing but narrow it for current perception. Caption memory improves both.</p></article>
+        <article><h3>Linear probes</h3><p>On held-out videos, linear probes improve more over the model’s own backward-tracing predictions with uniform or CLIP-selected frames than with captions. Visual history contains answer signals that the model underuses.</p></article>
+        <article><h3>Attention to recent frames</h3><p>For current perception, caption memory preserves more attention on recent visual patches than visual history does. Lower normalized entropy also shows that attention is more concentrated within those patches.</p></article>
       </div>
     </section>
 
     <section id="method">
       <p class="eyebrow">Method</p>
       <h2>Harmonizing past and present</h2>
-      <p class="lead">Captions leave more attention for the present, so we pair them with recent frames at inference. The probe results point to a second opportunity. Can we teach a reader to recover evidence it misses when past and present appear together?</p>
+      <p class="lead">Historical captions preserve past events while keeping attention focused on recent frames. Yet the probe results show that models still struggle to extract historical evidence from raw video. StreamDuo uses the two complementary inputs both for answering questions and for teaching a single reader to use that evidence.</p>
       <figure>
         <a class="enlarge" aria-haspopup="dialog" href="assets/Fig2-ab.png"><img src="assets/Fig2-ab.png" width="1541" height="1045" alt="StreamDuo combines caption memory with recent frames at inference. During training, two frozen teacher views supervise one reader."></a>
-        <figcaption><b>Two uses of complementary evidence.</b> At inference, one reader combines historical captions with recent frames. During training, we separate these sources so each can guide the student without interference from the other.</figcaption>
+        <figcaption><b>Overview of StreamDuo.</b> Independent clip captions form the historical memory for online answering. During training, the History and Realtime views of a frozen teacher guide a student that sees raw historical and recent frames together.</figcaption>
       </figure>
       <div class="method-grid">
         <article>
           <h3>Caption memory at inference</h3>
-          <p>A frozen captioner describes each group of four historical frames independently, before seeing the question. The reader answers from the captions in time order and the four most recent frames. The pretrained reader can use this format without further training.</p>
+          <p>A frozen model captions each historical clip independently, without seeing the question or earlier captions. This keeps errors in one caption from propagating to the next and lets the reader reuse the captions across questions. At query time, the reader combines them with the four latest frames.</p>
         </article>
         <article>
           <h3>Duo Supervision during training</h3>
-          <p>We give the same frozen model two views. The History teacher reads only captions. The Realtime teacher sees only recent frames. A single student sees raw historical and recent frames together and learns from one or both teachers through on-policy self-distillation.</p>
+          <p>The History teacher reads captions alone to recall earlier events. The Realtime teacher sees only recent frames to focus on current details. Evidence-based routing selects one or both views for each question. The student learns to match their answer distributions through on-policy self-distillation.</p>
         </article>
       </div>
     </section>
 
     <section id="demo">
       <p class="eyebrow">Interactive demo</p>
-      <h2>What can the reader still remember?</h2>
+      <h2>Replaying the helicopter scene</h2>
       <div id="stories" class="button-group" role="group" aria-label="Choose a demo" hidden></div>
       <div id="story">
         <p id="opening" class="lead"></p>
@@ -167,7 +167,7 @@
     <section id="data">
       <p class="eyebrow">Training data</p>
       <h2>StreamDuo 56K</h2>
-      <p class="lead">Which teacher should guide the student? We select the teacher views offline for 56,081 questions, using a verifier’s answers under three input conditions.</p>
+      <p class="lead">We apply evidence-based routing to public video question-answering datasets and retain 56,081 verified examples. The distribution below shows how often each teacher view provides supervision across question types.</p>
       <figure class="data-figure">
         <div class="data-panels">
           <div>
@@ -179,7 +179,7 @@
             <a class="enlarge" aria-haspopup="dialog" href="assets/Fig2-d.png"><img src="assets/Fig2-d.png" width="719" height="455" loading="lazy" alt="Three answer checks determine which teacher provides supervision"></a>
           </div>
         </div>
-        <figcaption><b>Reading the three checks.</b> A 1 means the verifier answered correctly. From left to right, the inputs are captions alone, recent frames alone and both together. We keep questions answered correctly with both inputs and at least one individual view. In <code>011</code>, recent frames suffice, so only the Realtime teacher supervises the student.</figcaption>
+        <figcaption><b>Evidence-based routing.</b> We check the verifier’s answers against the reference using captions alone, recent frames alone and both together, in that order. A 1 marks a correct answer. We keep examples where the combined input and at least one individual view succeed. The successful individual views determine which teachers supervise the student.</figcaption>
       </figure>
       <dl class="route-grid">
         <div class="history"><dt>History</dt><dd><strong>9,813</strong><code>101</code></dd></div>
@@ -215,10 +215,10 @@
 
     <section id="case-studies">
       <p class="eyebrow">Case studies</p>
-      <h2>How does memory change the answer?</h2>
+      <h2>How caption memory guides answer selection</h2>
       <article id="trace" hidden aria-labelledby="trace-title">
         <h3 id="trace-title">Where can I keep a new ironed shirt?</h3>
-        <p class="lead">The closet is visible at 8 seconds but disappears before the question arrives. Switch the memory input to see how the answer changes.</p>
+        <p class="lead">The closet appears in the history but is absent from the recent window. Both visual and caption memory recover D. Caption memory gives D a larger final margin. Replacing the closet with a dresser in both captions changes the prediction to B while the visual inputs stay fixed.</p>
         <div class="playback">
           <div>
             <div id="trace-player"></div>
@@ -241,7 +241,7 @@
         <p class="trace-note">Drag the decoder slider to inspect each layer. A positive margin means D scores higher than every other option at that layer.</p>
       </article>
       <h3 class="more-cases">Caption edits across two benchmarks</h3>
-      <p class="lead">Explore four examples from OVO-Bench and StreamingBench. Each compares the same recent frames with original and edited captions using the training-free StreamDuo-4B reader.</p>
+      <p class="lead">We hold the 4B reader and recent frames fixed and edit one historical fact in each example. The four edits change an object, an action, a word and a color.</p>
       <div id="cases" class="button-group" role="group" aria-label="Choose a case"></div>
       <noscript><p class="note">Enable JavaScript to switch cases and inspect the recorded predictions.</p></noscript>
       <div class="case-layout">
@@ -266,7 +266,7 @@
         <a class="enlarge" aria-haspopup="dialog" id="case-link" href="assets/case_ovo_backward.png"><img id="case-art" loading="lazy" src="assets/case_ovo_backward.png" width="1840" height="921" alt="Hat rack"></a>
         <figcaption><b id="case-title">Hat rack.</b> <span id="case-description">Changing the caption from a hat rack to a shelf changes the answer from C to B.</span></figcaption>
       </figure>
-      <p class="note">The logit margin is the correct option’s score minus its strongest competitor’s at the final layer. The case summaries are drawn from the paper’s qualitative analysis.</p>
+      <p class="note">The logit margin is the correct option’s score minus its strongest competitor’s at the final layer. These four examples show that the reader relies on caption content before distillation. They do not measure how often predictions reverse or the effect of training.</p>
     </section>
 
     <aside id="bibtex" class="wrap" aria-label="Citation">
