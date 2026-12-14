@@ -3,13 +3,23 @@
 function makePlayer(root, label, stampId) {
   const clock = t => [Math.floor(t / 60), Math.floor(t % 60)].map(n => String(n).padStart(2, "0")).join(":");
   root.innerHTML = `<div class="monitor">
-    <video playsinline muted preload="metadata"></video><span class="stamp"></span>
+    <video playsinline preload="metadata"></video><span class="stamp"></span>
     <span class="unsupported" hidden>Video playback unavailable. Try a browser with WebM support.</span>
   </div>
   <div class="transport">
     <button type="button" class="toggle"></button>
     <input type="range" min="0" value="0">
     <output></output>
+    <div class="sound" hidden>
+      <button type="button" class="speaker">
+        <svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="1.9">
+          <path d="M3 9H7L12 5V19L7 15H3Z"/>
+          <path class="waves" d="M16 8Q20 12 16 16M19 5Q26 12 19 19"/>
+          <path class="cross" d="M16 9L22 15M22 9L16 15"/>
+        </svg>
+      </button>
+      <input type="range" min="0" max="1" value="0.75" step="0.05" aria-label="Volume">
+    </div>
   </div>`;
   const video = root.querySelector("video");
   const button = root.querySelector(".toggle");
@@ -18,8 +28,30 @@ function makePlayer(root, label, stampId) {
   const time = root.querySelector("output");
   const warning = root.querySelector(".unsupported");
   if (stampId) stamp.id = stampId;
-  video.setAttribute("aria-label",label + " · silent replay");
+  const sound = root.querySelector(".sound");
   range.setAttribute("aria-label",label + " timeline");
+  const speaker = sound.querySelector(".speaker");
+  const volume = sound.querySelector("input");
+  let preferredVolume = volume.valueAsNumber;
+  let muted = false;
+  function updateAudio() {
+    video.muted = sound.hidden || muted;
+    video.volume = preferredVolume;
+    volume.value = muted ? 0 : preferredVolume;
+    volume.setAttribute("aria-valuetext",Math.round(volume.valueAsNumber*100)+"%");
+    speaker.classList.toggle("muted",muted);
+    speaker.title = muted ? "Unmute" : "Mute";
+    speaker.setAttribute("aria-label",speaker.title);
+  }
+  speaker.onclick = () => {
+    muted = !muted;
+    updateAudio();
+  };
+  volume.oninput = () => {
+    muted = volume.valueAsNumber===0;
+    if (!muted) preferredVolume=volume.valueAsNumber;
+    updateAudio();
+  };
   let samples, paint, pending, end;
   function draw(pos) {
     const value = Math.max(0, Math.min(end, samples ? Math.floor(pos) : pos));
@@ -47,6 +79,9 @@ function makePlayer(root, label, stampId) {
   function load(name, times, render, initial=0, duration) {
     video.pause();
     samples = times;
+    sound.hidden = !!times || name==="okc";
+    updateAudio();
+    video.setAttribute("aria-label",label + (sound.hidden ? " · silent replay" : " · replay with sound"));
     paint = render;
     end = times ? times.length-1 : duration;
     pending = initial;
@@ -54,7 +89,7 @@ function makePlayer(root, label, stampId) {
     range.step = times ? 1 : .01;
     warning.hidden = true;
     const url = "assets/" + name + ".webm";
-    video.src = url.startsWith("blob:") || times ? url : url+"?v=motion7";
+    video.src = url.startsWith("blob:") || times ? url : url+"?v=sound9";
     draw(initial);
     toggleIcon();
   }
@@ -95,7 +130,7 @@ function makePlayer(root, label, stampId) {
 (() => {
   const movie = {
     name:"pilot", title:"The Secret Life of Walter Mitty", youtube:"xab5GLFZCKQ&t=254s",
-    clue:16.6, format:"33 s · 25 fps · silent", recent:29.8, end:33,
+    clue:16.6, format:"33 s · 25 fps · sound", recent:29.8, end:33,
     clips:[
       [5.32, "A man in a grey jacket and light blue shirt is inside a helicopter, …"],
       [13.84, "… a fishing boat visible below in rough seas."],
@@ -108,7 +143,7 @@ function makePlayer(root, label, stampId) {
       "label": "Curry · 2022 NBA Finals",
       "title": "Game 6 · CCTV Sports",
       "url": "https://sports.cctv.com/2022/06/17/VIDEjRpxlglq9HJMi3DeR6E7220617.shtml",
-      "format": "25 s · 25 fps · silent",
+      "format": "25 s · 25 fps · sound",
       "recent": 22,
       "end": 25,
       "clue": 6,
@@ -160,6 +195,7 @@ function makePlayer(root, label, stampId) {
     get("movie-source").textContent = item.title+" ↗";
     get("movie-source").href = item.url || "https://www.youtube.com/watch?v="+item.youtube;
     get("movie-format").textContent = item.format;
+    get("audio-source").hidden = item.name!=="pilot";
     get("watch-clue").textContent="Replay the clue at "+format(item.clue)+" ↻";
     get("watch-clue").onclick=()=>{
       player.seek(item.clue);
@@ -177,7 +213,7 @@ function makePlayer(root, label, stampId) {
     get("query").textContent = item.question;
     get("without").textContent = item.recentAnswer;
     get("with").textContent = item.answer;
-    get("playback-note").textContent = "Additional demonstration · Training-free StreamDuo · Qwen3-VL-8B reader. "+item.note;
+    get("playback-note").textContent = "Training-free StreamDuo · Qwen3-VL-8B reader. "+item.note;
     const lines = item.clips.map(([when],index)=>{
       const btn = document.createElement("button");
       btn.type="button";
