@@ -304,15 +304,18 @@ function compareReaders(size) {
   }
   for (const link of document.querySelectorAll(".scores a")) {
     const rows = benchmarks[Number(link.dataset.bench)];
-    const score = label => rows.find(row => row.cells[0] === label).cells.at(-1);
-    const result = score(name);
-    const gain = Number(result) - Number(score(name + " (w/o OPSD)"));
+    const score = (group, label) => rows.find(row =>
+      row.group === group && row.cells[0] === label).cells.at(-1);
+    const result = score("StreamDuo", name);
+    const baseline = score("SimpleStream", "Qwen3-VL-" + size + " + 4f");
+    const gain = Number(result) - Number(baseline);
     const unit = document.createElement("small");
     unit.textContent = "%";
     link.querySelector("strong").replaceChildren(result, unit);
     link.lastElementChild.textContent = (gain > 0 ? "+" : "") + gain.toFixed(2) + " pp";
     link.setAttribute("aria-label", name + " on " + link.firstElementChild.textContent +
-      ", " + result + "%, gain of " + gain.toFixed(2) + " percentage points. View table.");
+      ", " + result + "%, gain of " + gain.toFixed(2) + " percentage points over " +
+      "SimpleStream-" + size + " with four recent frames (" + baseline + "%). View table.");
   }
 }
 for (const button of sizes.querySelectorAll("button")) {

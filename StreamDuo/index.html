@@ -3,9 +3,9 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <meta name="description" content="StreamDuo combines caption memory with recent frames for streaming video understanding and learns from two complementary teacher views.">
+  <meta name="description" content="StreamDuo uses caption memory to recall past events while keeping visual attention on the latest four frames.">
   <meta property="og:title" content="StreamDuo · Harmonizing Past and Present">
-  <meta property="og:description" content="Streaming video understanding with complementary on-policy self-distillation.">
+  <meta property="og:description" content="Caption memory preserves past events. The latest four frames keep fine visual details in view.">
   <meta property="og:type" content="website">
   <title>StreamDuo · Harmonizing Past and Present: Streaming Video Understanding via Complementary On-Policy Self-Distillation</title>
   <link rel="icon" href="assets/vclab-logo.jpg">
@@ -13,10 +13,10 @@
   <meta property="og:image" content="https://cjw0426.github.io/StreamDuo/assets/Fig2-ab.png">
   <link rel="preload" href="assets/fonts/inter.woff2" as="font" type="font/woff2" crossorigin>
   <link rel="preload" href="assets/fonts/playfair-display.woff2" as="font" type="font/woff2" crossorigin>
-  <link rel="stylesheet" href="style.css?v=studio2">
+  <link rel="stylesheet" href="style.css?v=cases3">
   <script defer src="results.js"></script>
-  <script defer src="demo.js?v=studio2"></script>
-  <script defer src="trace.js?v=studio2"></script>
+  <script defer src="demo.js?v=cases3"></script>
+  <script defer src="trace.js?v=cases3"></script>
 </head>
 <body id="top">
   <a class="skip" href="#main">Skip to content</a>
@@ -24,12 +24,11 @@
     <div class="wrap bar">
       <a class="brand" href="#top"><img src="assets/polyu-logo.png" alt="PolyU"><span>Stream<b>Duo</b></span></a>
       <nav aria-label="Sections">
-        <a href="#trace" hidden>Demo</a>
         <a href="#method">Method</a>
         <a href="#data">Data</a>
         <a href="#results">Results</a>
+        <a href="#demo">Case studies</a>
         <a href="#bibtex">BibTeX</a>
-        <a href="#demo">Cases</a>
       </nav>
     </div>
   </header>
@@ -43,7 +42,7 @@
           <h1><span class="project-name">Stream<span>Duo</span></span>
             <span class="paper-title">Harmonizing <em>Past and Present</em></span>
           </h1>
-          <p class="subtitle">StreamDuo answers questions as a video unfolds. It remembers past events through short captions and reads the latest four frames directly. Two teachers train one reader to use both.</p>
+          <p class="subtitle">StreamDuo captures past events in <strong>caption memory</strong> so the reader can focus on fine details in the <strong>four most recent frames</strong>. For each training question, the reader learns from the caption teacher, the recent-frame teacher, or both, depending on which evidence supports the answer.</p>
           <div class="actions" id="resources" role="group" aria-label="Project resources">
             <a class="primary" href="#demo"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 4l13 8-13 8Z"/></svg>Case studies</a>
             <a href="#data"><svg viewBox="0 0 24 24" aria-hidden="true"><ellipse cx="12" cy="5" rx="9" ry="3"/><path d="M3 5v14c0 4 18 4 18 0V5M3 12c0 4 18 4 18 0"/></svg>StreamDuo 56K</a>
@@ -69,7 +68,7 @@
               <span>StreamDuo-8B</span>
             </a>
           </div>
-          <p class="comparison-note" hidden>Gain in percentage points over the training-free reader.</p>
+          <p class="comparison-note" hidden>Gains over our SimpleStream reproduction with the same Qwen3-VL backbone and four recent frames.</p>
         </div>
       </div>
     </div>
@@ -94,39 +93,10 @@
         </div>
       </div>
     </div>
-    <section id="trace" hidden aria-labelledby="trace-title">
-      <p class="eyebrow">Interactive replay · OVO-Bench</p>
-      <h2 id="trace-title">Where can I keep a new ironed shirt?</h2>
-      <p class="lead">The closet disappears from view. Switch the reader’s memory to see what changes its answer.</p>
-      <div class="playback">
-        <div>
-          <div class="monitor">
-            <div id="still" role="img"></div>
-            <span id="stamp"></span>
-          </div>
-          <div id="filmstrip" role="group" aria-label="Browse representative frames"></div>
-          <div class="timeline"><span>History · 0–23 s</span><span>Recent · 24–27 s</span></div>
-          <p class="explain">Select a frame to inspect it. All four runs share the same question and recent frames.</p>
-        </div>
-        <div class="trace-right">
-          <div id="trace-choices" role="group" aria-label="Memory condition"></div>
-          <div class="readout" aria-live="polite">
-            <p>Final answer <b id="verdict"></b></p>
-            <strong id="prediction"></strong>
-            <p id="reason"></p>
-          </div>
-          <div class="trace-meta"><label for="layer">Decoder layer <b id="layer-id"></b></label><span>Margin for D <strong id="logit"></strong></span></div>
-          <svg id="trace-plot" viewBox="0 0 480 207" role="img" aria-label="Logit margin for the correct answer D across decoder layers 24 to 36"></svg>
-          <input id="layer" type="range" min="24" max="36" value="36">
-        </div>
-      </div>
-      <p class="trace-note">Recorded predictions from the paper. The margin compares D with the strongest alternative at each layer. A positive value favors D. <a href="assets/trace.jpg" target="_blank" rel="noopener">View original figure ↗</a></p>
-    </section>
-
     <section id="method">
       <p class="eyebrow">Method</p>
       <h2>Caption the past. Keep the present in view.</h2>
-      <p class="lead">StreamDuo answers questions using only observations available at query time. Independent clip captions retain earlier events, while the latest four frames preserve visual details.</p>
+      <p class="lead">Which evidence does each question need? During training, a verifier checks whether historical captions or recent frames alone support the correct answer. The reader learns from the corresponding teacher, or from both when each view suffices.</p>
       <figure class="method-art">
         <a class="enlarge" aria-haspopup="dialog" href="assets/Fig2-ab.png"><img src="assets/Fig2-ab.png" width="1541" height="1045" alt="StreamDuo combines caption memory with recent frames at inference. During training, two frozen teacher views supervise one reader."></a>
         <figcaption><b>StreamDuo in action.</b> A caption records the pilot’s white headphones, letting the reader answer even when the recent frames no longer show them. During training, the reader learns from captions and recent frames through separate teacher views.</figcaption>
@@ -138,7 +108,7 @@
         </article>
         <article>
           <h3>Duo Supervision</h3>
-          <p>The student sees raw historical and recent frames during training. The frozen History teacher reads captions, and the frozen Realtime teacher sees recent frames. The paper uses reverse KL at the first answer position for each assigned view. Both-view examples average the two losses.</p>
+          <p>The student sees raw historical and recent frames during training. The frozen History teacher reads captions, and the frozen Realtime teacher sees recent frames. On-policy self-distillation uses reverse KL at the first answer position for each assigned view. Both-view examples average the two losses.</p>
         </article>
       </div>
       <figure>
@@ -196,24 +166,38 @@
       <details><summary>Task abbreviations</summary><dl id="tasks"></dl></details>
     </section>
 
-    <section id="bibtex">
-      <h2>Citation</h2>
-      <div class="citation">
-        <div><h3>BibTeX</h3><button id="copy" type="button">Copy BibTeX</button></div>
-        <pre id="citation">@misc{chen2026streamduo,
-  title = {Harmonizing Past and Present: Streaming Video Understanding via Complementary On-Policy Self-Distillation},
-  author = {Chen, Junwei and Zhang, Jinrui and Qi, Zhiyuan and Zhang, Lei},
-  year = {2026},
-  note = {Preprint}
-}</pre>
-        <small id="copy-status" role="status"></small>
-      </div>
-    </section>
-
     <section id="demo">
       <p class="eyebrow">Case studies</p>
-      <h2>What changes when a caption changes?</h2>
-      <p class="lead">Compare recorded predictions from the training-free StreamDuo-4B reader. The original and edited captions use identical recent frames.</p>
+      <h2>How does memory change the answer?</h2>
+      <article id="trace" hidden aria-labelledby="trace-title">
+        <h3 id="trace-title">Where can I keep a new ironed shirt?</h3>
+        <p class="lead">The closet is visible at 8 seconds but disappears before the question arrives. Switch the memory input to see how the answer changes.</p>
+        <div class="playback">
+          <div>
+            <div class="monitor">
+              <div id="still" role="img"></div>
+              <span id="stamp"></span>
+            </div>
+            <div id="filmstrip" role="group" aria-label="Browse representative frames"></div>
+            <div class="timeline"><span>History · 0–23 s</span><span>Recent · 24–27 s</span></div>
+            <p class="explain">Select a frame to inspect it. The question and the four recent frames stay the same across all conditions.</p>
+          </div>
+          <div class="trace-right">
+            <div id="trace-choices" role="group" aria-label="Memory condition"></div>
+            <div class="readout" aria-live="polite">
+              <p>Final answer <b id="verdict"></b></p>
+              <strong id="prediction"></strong>
+              <p id="reason"></p>
+            </div>
+            <div class="trace-meta"><label for="layer">Decoder layer <b id="layer-id"></b></label><span>Margin for D <strong id="logit"></strong></span></div>
+            <svg id="trace-plot" viewBox="0 0 480 207" role="img" aria-label="Logit margin for the correct answer D across decoder layers 24 to 36"></svg>
+            <input id="layer" type="range" min="24" max="36" value="36">
+          </div>
+        </div>
+        <p class="trace-note">Drag the slider to explore the recorded OVO-Bench results. A positive margin means D scores higher than every other option at that layer.</p>
+      </article>
+      <h3 class="more-cases">Caption edits across two benchmarks</h3>
+      <p class="lead">Explore four examples from OVO-Bench and StreamingBench. Each compares the same recent frames with original and edited captions using the training-free StreamDuo-4B reader.</p>
       <div id="cases" class="button-group" role="group" aria-label="Choose a case"></div>
       <noscript><p class="note">Enable JavaScript to switch cases and inspect the recorded predictions.</p></noscript>
       <figure>
@@ -237,6 +221,19 @@
       </div>
       <p class="note">The logit margin is the correct option’s score minus its strongest competitor’s at the final layer. The case summaries are drawn from the paper’s qualitative analysis.</p>
     </section>
+
+    <aside id="bibtex" class="wrap" aria-label="Citation">
+      <div class="citation">
+        <div><h2>BibTeX</h2><button id="copy" type="button">Copy BibTeX</button></div>
+        <pre id="citation">@misc{chen2026streamduo,
+  title = {Harmonizing Past and Present: Streaming Video Understanding via Complementary On-Policy Self-Distillation},
+  author = {Chen, Junwei and Zhang, Jinrui and Qi, Zhiyuan and Zhang, Lei},
+  year = {2026},
+  note = {Preprint}
+}</pre>
+        <small id="copy-status" role="status"></small>
+      </div>
+    </aside>
   </main>
   <dialog id="viewer" aria-label="Enlarged paper figure">
     <form method="dialog"><button aria-label="Close figure">Close ×</button></form>

@@ -1,13 +1,13 @@
 // Recorded decoder-layer margins from the paper's Figure 3, layers 24–36.
 (() => {
   const series = [
-    {name:"Caption memory", color:"#8acaff", answer:"D", text:"In the closet with other shirts.",
+    {name:"Caption memory", color:"#305b88", answer:"D", text:"In the closet with other shirts.",
       evidence:"The earlier captions mention a closet containing hanging clothes."},
-    {name:"Visual memory", color:"#b6d590", answer:"D", text:"In the closet with other shirts.",
+    {name:"Visual memory", color:"#526a36", answer:"D", text:"In the closet with other shirts.",
       evidence:"The reader sees sampled historical frames, including the closet at 8 s."},
-    {name:"Recent only", color:"#ffb475", answer:"C", text:"On the dresser in the bathroom.",
+    {name:"Recent only", color:"#a54319", answer:"C", text:"On the dresser in the bathroom.",
       evidence:"The four recent frames show no closet. The earlier evidence is missing."},
-    {name:"Edited captions", color:"#ff8997", answer:"B", text:"On the dresser in the bedroom.",
+    {name:"Edited captions", color:"#a12b3b", answer:"B", text:"On the dresser in the bedroom.",
       evidence:"Both captions now describe a dresser containing folded shirts. The recent frames stay fixed."}
   ];
   const margins = [
@@ -135,7 +135,7 @@
   const X = i => 35 + 35*i;
   const Y = n => 96 - n*6.7;
   for (const v of [-10,-5,0,5,10]) {
-    plot.append(svg("line",{x1:35,x2:455,y1:Y(v),y2:Y(v),stroke:v?"#ffffff24":"#ffffff80"}));
+    plot.append(svg("line",{x1:35,x2:455,y1:Y(v),y2:Y(v),stroke:v?"#ded5d0":"#968b92"}));
     const tick=svg("text",{x:25,y:Y(v)+4,"text-anchor":"end"});
     tick.textContent=v;
     plot.append(tick);
@@ -151,8 +151,8 @@
     plot.append(path);
     return path;
   });
-  const cursor=svg("line",{y1:5,y2:181,stroke:"#ffffff77","stroke-dasharray":"3 3"});
-  const dot=svg("circle",{r:5,stroke:"#19161b","stroke-width":2});
+  const cursor=svg("line",{y1:5,y2:181,stroke:"#847980","stroke-dasharray":"3 3"});
+  const dot=svg("circle",{r:5,stroke:"#ffffff","stroke-width":2});
   plot.append(cursor,dot);
   const slider=get("layer");
   let active=0;
@@ -179,7 +179,7 @@
     const s=series[i];
     get("trace").style.setProperty("--series",s.color);
     [...choices.children].forEach((b,j)=>b.setAttribute("aria-pressed",String(j===i)));
-    paths.forEach((path,j)=>path.setAttribute("opacity",i===j?1:.28));
+    paths.forEach((path,j)=>path.setAttribute("opacity",i===j?1:.46));
     plot.insertBefore(paths[i],cursor);
     get("prediction").textContent=s.answer+" · "+s.text;
     get("verdict").textContent=s.answer==="D"?"Correct":"Incorrect";
@@ -195,7 +195,5 @@
   });
   showFrame(2);choose(0);
   get("trace").hidden=false;
-  document.querySelector('nav a[href="#trace"]').hidden=false;
-  document.querySelector(".actions .primary").href="#trace";
   document.querySelector(".actions .primary").lastChild.textContent="Explore demo";
 })();
