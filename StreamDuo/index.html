@@ -11,7 +11,9 @@
   <link rel="icon" href="assets/vclab-logo.jpg">
   <link rel="canonical" href="https://cjw0426.github.io/StreamDuo/">
   <meta property="og:image" content="https://cjw0426.github.io/StreamDuo/assets/Fig2-ab.png">
-  <link rel="stylesheet" href="style.css?v=panels2">
+  <link rel="preload" href="assets/fonts/inter.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="preload" href="assets/fonts/playfair-display.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="stylesheet" href="style.css?v=type1">
   <script defer src="results.js"></script>
   <script defer src="demo.js?v=panels2"></script>
 </head>
@@ -33,8 +35,9 @@
     <div class="hero">
       <img class="tower" src="assets/tower.jpg" alt="" fetchpriority="high">
       <div class="wrap stage">
-        <div class="project-name">Stream<span>Duo</span></div>
-        <h1>Harmonizing<br>Past and Present</h1>
+        <h1><span class="project-name">Stream<span>Duo</span></span>
+          <span class="paper-title">Harmonizing <em>Past and Present</em></span>
+        </h1>
         <p class="subtitle">Streaming Video Understanding via Complementary <span style="white-space:nowrap">On-Policy</span> Self-Distillation</p>
         <div class="actions">
           <a class="primary" href="#method">Method ↓</a>
