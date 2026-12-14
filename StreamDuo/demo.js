@@ -1,0 +1,204 @@
+const cases = [
+  {
+    label: "Hat rack",
+    source: "OVO-Bench · Backward Tracing",
+    question: "Where can the person put their hat?",
+    captions: ["The historical caption describes hats on a stand.", "The altered caption puts the hats on a shelf."],
+    correct: "C. On the hat rack",
+    other: "B. On the shelf",
+    margins: [8.625, -2.75, 18.875, -6.25]
+  },
+  {
+    label: "Taking out trash",
+    source: "OVO-Bench · Real-Time Visual Perception",
+    question: "What is the woman doing with the trash bag?",
+    captions: ["The caption says she removes a filled trash bag from the bin.", "The altered caption says she puts the bag into the bin."],
+    correct: "A. Taking the trash out of the bin",
+    other: "B. Throwing something into the bin",
+    margins: [5, -11, -7, -0.5]
+  },
+  {
+    label: "Opening word",
+    source: "StreamingBench · Real-Time Visual Understanding",
+    question: "Which word first appeared on screen?",
+    captions: ["The opening caption records the word “in”.", "The altered caption substitutes “farm” for “in”."],
+    correct: "C. In",
+    other: "B. Farm",
+    margins: [10.5, -10.25, 15.875, -7.5]
+  },
+  {
+    label: "Shirt color",
+    source: "StreamingBench · Real-Time Visual Understanding",
+    question: "What color is the shirt of the man seen at the start?",
+    captions: ["The historical caption describes the man wearing a dark shirt.", "The altered caption describes him wearing a white shirt."],
+    correct: "B. Dark navy blue",
+    other: "C. White",
+    margins: [13.75, -15.625, 17.125, -14.25]
+  }
+];
+const conditionNames = ["Original captions", "Edited captions", "Visual history", "Recent frames only"];
+const byId = id => document.getElementById(id);
+const write = (id, value) => { byId(id).textContent = value; };
+let activeCase = 0;
+
+function buttons(id, labels, onSelect) {
+  labels.forEach((label, index) => {
+    const button = document.createElement("button");
+    button.type = "button";
+    button.textContent = label;
+    button.addEventListener("click", () => onSelect(index));
+    byId(id).append(button);
+  });
+}
+
+function select(id, index) {
+  [...byId(id).children].forEach((button, position) => button.setAttribute("aria-pressed", index === position));
+}
+
+function showCondition(index) {
+  select("conditions", index);
+  const example = cases[activeCase];
+  const evidence = [
+    ...example.captions,
+    "The reader receives earlier images plus the four recent frames.",
+    "The reader receives the four recent frames."
+  ];
+  const margin = example.margins[index];
+  const correct = margin > 0;
+  const sign = correct ? "+" : "−";
+  const semanticClass = correct ? "positive" : "negative";
+  write("case-evidence", evidence[index]);
+  write("case-answer", correct ? example.correct : example.other);
+  write("case-margin", (correct ? "Correct" : "Incorrect") + " · " + sign + Math.abs(margin) + " logit margin");
+  byId("case-answer").className = semanticClass;
+  const bar = byId("margin-bar");
+  bar.className = semanticClass;
+  bar.style.left = (50 + Math.min(margin, 0) * 2.5) + "%";
+  bar.style.width = (Math.abs(margin) * 2.5) + "%";
+}
+
+function showCase(index) {
+  activeCase = index;
+  select("cases", index);
+  write("case-source", cases[index].source);
+  write("case-question", cases[index].question);
+  showCondition(0);
+}
+
+buttons("cases", cases.map(example => example.label), showCase);
+buttons("conditions", conditionNames, showCondition);
+showCase(0);
+
+byId("copy").addEventListener("click", async () => {
+  const citation = byId("citation");
+  try {
+    await navigator.clipboard.writeText(citation.textContent);
+    write("copy-status", "BibTeX copied.");
+  } catch {
+    const range = document.createRange();
+    range.selectNodeContents(citation);
+    const selection = window.getSelection();
+    selection.removeAllRanges();
+    selection.addRange(range);
+    write("copy-status", "BibTeX selected. Copy it using your keyboard or browser menu.");
+  }
+});
+
+const tables = [
+  {
+    name: "OVO-Bench",
+    note: "1,468 questions. The overall score gives equal weight to Real-Time Visual Perception and Backward Tracing.",
+    columns: ["OCR", "ACR", "ATR", "STU", "FPD", "OJR", "Avg.", "EPM", "ASI", "HLD", "Avg."],
+    tasks: ["Optical Character Recognition", "Action Recognition", "Attribute Recognition", "Spatial Understanding", "Future Prediction", "Object Recognition", "Real-Time average", "Episodic Memory", "Action Sequence Identification", "Hallucination Detection", "Backward average"],
+    groups: [["Real-Time Visual Perception", 7], ["Backward Tracing", 4]],
+    total: "Avg."
+  },
+  {
+    name: "StreamingBench",
+    note: "2,498 questions. ALL reports accuracy across the Real-Time Visual Understanding split.",
+    columns: ["OP", "CR", "CS", "ATP", "EU", "TR", "PR", "SU", "ACP", "CT"],
+    tasks: ["Object Perception", "Causal Reasoning", "Clips Summarization", "Attribute Perception", "Event Understanding", "Text-Rich Understanding", "Prospective Reasoning", "Spatial Understanding", "Action Perception", "Counting"],
+    groups: [["Real-Time Visual Understanding", 10]],
+    total: "ALL"
+  }
+];
+let activeBenchmark = 0;
+
+function columnTag(text, attributes = {}) {
+  const cell = document.createElement("th");
+  cell.textContent = text;
+  for (const [name, value] of Object.entries(attributes)) cell.setAttribute(name, value);
+  return cell;
+}
+
+function showTable(index) {
+  activeBenchmark = index;
+  select("benchmarks", index);
+  const { name, note, columns, tasks, groups, total } = tables[index];
+  write("metric", note);
+  const table = byId("scores");
+  table.setAttribute("aria-label", name + " accuracy (%)");
+  table.tHead.replaceChildren();
+  const groupRow = table.tHead.insertRow();
+  groupRow.append(columnTag("Model", { rowspan: 2, scope: "col" }));
+  groupRow.append(columnTag("Video input", { rowspan: 2, scope: "col" }));
+  groups.forEach(([label, count]) => groupRow.append(columnTag(label, { colspan: count, scope: "colgroup" })));
+  groupRow.append(columnTag(total, { rowspan: 2, scope: "col" }));
+  const columnRow = table.tHead.insertRow();
+  columnRow.append(...columns.map((label, position) => columnTag(label, { scope: "col", title: tasks[position] })));
+
+  const glossary = byId("tasks");
+  glossary.replaceChildren(...columns.map((label, position) => {
+    const pair = document.createElement("div");
+    const term = document.createElement("dt");
+    const meaning = document.createElement("dd");
+    term.textContent = label;
+    meaning.textContent = tasks[position];
+    pair.append(term, meaning);
+    return pair;
+  }));
+
+  const body = table.tBodies[0];
+  body.replaceChildren();
+  let lastGroup = "Reference";
+  for (const { group, cells, ranks } of benchmarks[index]) {
+    if (group !== lastGroup) {
+      const groupTitle = body.insertRow();
+      groupTitle.className = "group";
+      const header = columnTag("", { colspan: cells.length });
+      const groupLabel = document.createElement("span");
+      groupLabel.textContent = group;
+      header.append(groupLabel);
+      groupTitle.append(header);
+      lastGroup = group;
+    }
+    const row = body.insertRow();
+    if (group === "StreamDuo") row.className = cells[0].includes("w/o") ? "base" : "ours";
+    cells.forEach((value, position) => {
+      const cell = position === 0 ? columnTag(value, { scope: "row" }) : document.createElement("td");
+      cell.textContent = value;
+      cell.className = ranks[position] || "";
+      row.append(cell);
+    });
+  }
+  table.parentElement.scrollLeft = 0;
+}
+
+byId("csv").addEventListener("click", () => {
+  const { name, columns, tasks, total } = tables[activeBenchmark];
+  const columnNames = columns.map((label, position) => label === "Avg." ? tasks[position] : label);
+  const rows = [
+    ["Group", "Model", "Video input", ...columnNames, total],
+    ...benchmarks[activeBenchmark].map(row => [row.group, ...row.cells])
+  ];
+  const csv = rows.map(row => row.map(value => '"' + value.replaceAll('"', '""') + '"').join(",")).join("\r\n");
+  const link = document.createElement("a");
+  link.href = URL.createObjectURL(new Blob(["\uFEFF", csv], { type: "text/csv;charset=utf-8" }));
+  link.download = name + ".csv";
+  link.click();
+  setTimeout(() => URL.revokeObjectURL(link.href), 1000);
+});
+
+buttons("benchmarks", tables.map(table => table.name), showTable);
+document.querySelectorAll("[data-bench]").forEach(link => link.addEventListener("click", () => showTable(Number(link.dataset.bench))));
+showTable(0);
