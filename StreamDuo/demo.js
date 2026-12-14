@@ -81,7 +81,15 @@ function showCondition(index) {
   bar.style.width = (Math.abs(margin) * 2.5) + "%";
 }
 
+const examplePlayer = makePlayer(byId("case-player"), "Case study");
+const samples = [
+  ["hat",[0,7,13,20,26,33,40,46,53,59,66,73,79,86,92,99,100,101,102,103]],
+  ["trash",[0,4.14,7.24,11.38,14.48,18.62,21.72,25.86,28.96,33.13,36.24,40.37,43.48,47.61,50.72,54.85,55.89,56.92,57.96,58.99]],
+  ["word",[0,1.05,2.1,3.15,4.22,5.27,6.32,7.37,8.42,9.47,10.53,11.58,12.63,13.68,14.73,15.78,16.85,17.9,18.95,20]],
+  ["shirt",[0,3.13,6.26,9.34,12.47,15.6,18.73,21.86,24.98,28.07,31.2,34.33,37.45,40.58,43.67,46.8,47.84,48.88,49.92,50.97]]
+];
 function showCase(index) {
+  examplePlayer.load(...samples[index]);
   activeCase = index;
   const asset = ["case_ovo_backward", "case_ovo_realtime", "case_streamingbench", "case_streamingbench_color"][index];
   byId("case-link").href = byId("case-art").src = "assets/" + asset + ".png";

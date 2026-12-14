@@ -109,18 +109,15 @@
     return frame;
   }
   const frames = get("filmstrip");
-  function showFrame(i) {
-    get("still").replaceChildren(photo(i));
-    get("stamp").textContent = (i < 8 ? "History" : "Recent") + "  /  00:" + String(times[i]).padStart(2,"0");
-    get("still").setAttribute("aria-label", i === 2 ? "Closet with hanging clothes at 8 seconds" :
-      (i < 8 ? "Bedroom and doorway" : "Close view of a wall and door") + " at " + times[i] + " seconds");
+  const trace = makePlayer(get("trace-player"), "Closet", "stamp");
+  trace.load("closet", times, i => {
     [...frames.children].forEach((b,j) => b.setAttribute("aria-pressed", String(i===j)));
-  }
+  }, 2);
   times.forEach((t,i) => {
     const b = document.createElement("button");
     b.setAttribute("aria-label", (i<8 ? "History" : "Recent frame") + " at " + t + " seconds");
     b.append(photo(i));
-    b.addEventListener("click",()=>showFrame(i));
+    b.addEventListener("click",()=>trace.seek(i));
     frames.append(b);
   });
   frames.addEventListener("keydown",e=>{
@@ -193,7 +190,7 @@
     b.addEventListener("click",()=>choose(i));
     choices.append(b);
   });
-  showFrame(2);choose(0);
+  choose(0);
   get("trace").hidden=false;
-  document.querySelector(".actions .primary").lastChild.textContent="Explore demo";
+
 })();

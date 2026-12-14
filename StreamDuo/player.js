@@ -1,0 +1,169 @@
+// The film uses excerpt time. Case studies show one observation per second
+// of playback and display the original (nonuniform) source timestamps.
+function makePlayer(root, label, stampId) {
+  const clock = t => [Math.floor(t / 60), Math.floor(t % 60)].map(n => String(n).padStart(2, "0")).join(":");
+  root.innerHTML = `<div class="monitor">
+    <video playsinline muted preload="metadata"></video><span class="stamp"></span>
+    <span class="unsupported" hidden>Video playback unavailable. Try a browser with WebM support.</span>
+  </div>
+  <div class="transport">
+    <button type="button" class="toggle"></button>
+    <input type="range" min="0" value="0">
+    <output></output>
+  </div>`;
+  const video = root.querySelector("video");
+  const button = root.querySelector(".toggle");
+  const range = root.querySelector("input");
+  const stamp = root.querySelector(".stamp");
+  const time = root.querySelector("output");
+  const warning = root.querySelector(".unsupported");
+  if (stampId) stamp.id = stampId;
+  video.setAttribute("aria-label",label + " · silent replay");
+  range.setAttribute("aria-label",label + " timeline");
+  let samples, paint, pending, end;
+  function draw(pos) {
+    const value = Math.max(0, Math.min(end, samples ? Math.floor(pos) : pos));
+    const sec = samples ? samples[value] : value;
+    const zone = samples && value < samples.length-4 ? "History" : "Recent";
+    stamp.textContent = samples ? zone+"  /  "+clock(sec)+(sec%1 ? sec.toFixed(2).slice(-3) : "") : "";
+    stamp.hidden = !samples;
+    time.textContent = samples ? (value+1)+" / "+samples.length : clock(value)+" / "+clock(end);
+    range.value = value;
+    range.setAttribute("aria-valuetext",samples ? zone+" at "+sec+" seconds" : clock(value));
+    if (paint) paint(value);
+  }
+  function toggleIcon() {
+    const play = video.paused || video.ended;
+    button.setAttribute("aria-label",(play ? "Play " : "Pause ")+label);
+    button.innerHTML = '<svg viewBox="0 0 20 20" aria-hidden="true"><path fill="currentColor" d="'+
+      (play ? "M5 2L18 10 5 18Z" : "M4 3H8V17H4ZM12 3H16V17H12Z")+'"/></svg>';
+  }
+  function seek(t) {
+    video.pause();
+    if (video.readyState) video.currentTime = t;
+    else pending = t;
+    draw(t);
+  }
+  function load(name, times, render, initial=0, duration) {
+    video.pause();
+    samples = times;
+    paint = render;
+    end = times ? times.length-1 : duration;
+    pending = initial;
+    range.max = end;
+    range.step = times ? 1 : .01;
+    warning.hidden = true;
+    video.src = "assets/" + name + ".webm";
+    draw(initial);
+    toggleIcon();
+  }
+  video.addEventListener("loadedmetadata", () => {
+    if (pending !== null) video.currentTime = pending;
+    pending = null;
+  });
+  video.addEventListener("error", () => {warning.hidden = false;});
+  video.addEventListener("timeupdate", () => {
+    if (pending === null) draw(video.currentTime);
+  });
+  video.addEventListener("ended", () => {draw(end);toggleIcon();});
+  video.addEventListener("play", () => {
+    document.querySelectorAll("video").forEach(v => { if(v!==video) v.pause(); });
+    toggleIcon();
+  });
+  video.addEventListener("pause",toggleIcon);
+  function toggle() {
+    if (!video.paused) return video.pause();
+    if (video.ended || video.currentTime>=end) seek(0);
+    video.play().catch(e => { if (e.name !== "AbortError") warning.hidden=false; });
+  }
+  button.addEventListener("click",toggle);
+  video.addEventListener("click",toggle);
+  range.addEventListener("input", () => seek(range.valueAsNumber));
+  range.addEventListener("keydown", e => {
+    if (!samples && ["ArrowLeft","ArrowRight"].includes(e.key)) {
+      e.preventDefault();
+      seek(Math.max(0,Math.min(end,range.valueAsNumber+(e.key==="ArrowLeft"?-1:1))));
+    }
+  });
+  return {load, seek, pause:()=>video.pause()};
+}
+
+(() => {
+  const movie = {
+    name:"pilot", title:"The Secret Life of Walter Mitty", youtube:"xab5GLFZCKQ&t=254s",
+    format:"20 sampled frames · silent", recent:29.8, end:33,
+    clips:[
+      [5.32, "A man in a grey jacket and light blue shirt is inside a helicopter, …"],
+      [13.84, "… a fishing boat visible below in rough seas."],
+      [21.28, "… another man with a beard and a leather jacket wearing white headphones is seated in the pilot’s seat, …"],
+      [28.76, "A weathered fishing boat navigates turbulent seas under an overcast sky …"]
+    ]
+  };
+  const stories = [{
+    ...movie, label:"The pilot",
+    intro:"Watch the scene move from the cockpit to the sea. Play the sampled frames or select a time to see what the reader has stored so far.",
+    question:"What was the helicopter pilot wearing on his ears?",
+    recentAnswer:"Based on the provided images, it is not possible to determine what the helicopter pilot was wearing on his ears.",
+    answer:"Based on the recent observations, the helicopter pilot was wearing white headphones.",
+    note:"Caption excerpts and first sentences of recorded answers. The third caption contains the clue. The pilot is out of view in the four most recent frames."
+  }];
+  const get = id => document.getElementById(id);
+  const player = makePlayer(get("movie-player"),"Demo");
+  const format = t => t.toFixed(2).replace(/0+$/,"").replace(/\.$/,"")+" s";
+  function selectStory(i) {
+    player.pause();
+    [...get("stories").children].forEach((b,j)=>b.setAttribute("aria-pressed",String(i===j)));
+    const item = stories[i];
+    get("opening").textContent = item.intro;
+    get("movie-source").textContent = item.title+" ↗";
+    get("movie-source").href = "https://www.youtube.com/watch?v="+item.youtube;
+    get("movie-format").textContent = item.format;
+    get("query-time").textContent = "Question at "+format(item.end);
+    get("query").textContent = item.question;
+    get("without").textContent = item.recentAnswer;
+    get("with").textContent = item.answer;
+    get("playback-note").textContent = "Training-free StreamDuo · Qwen3-VL-8B reader · Recorded replay. "+item.note;
+    const lines = item.clips.map(([when],index)=>{
+      const btn = document.createElement("button");
+      btn.type="button";
+      btn.innerHTML="<b></b><span></span>";
+      btn.firstChild.textContent=format(when);
+      btn.onclick=()=>player.seek(when);
+      btn.lastChild.textContent="Clip "+(index+1)+" · Jump to caption";
+      return btn;
+    });
+    get("clips").replaceChildren(...lines);
+    get("present").textContent="Recent frames  ·  "+format(item.recent)+" – "+format(item.end);
+    get("present").onclick=()=>player.seek(item.recent);
+    get("reveal").onclick=()=>player.seek(get("answers").hidden ? item.end : 0);
+    let lastClip = -1;
+    player.load(item.name,null,t=>{
+      const stage = item.clips.filter(([when])=>t>=when).length + Number(t>=item.recent) + Number(t>=item.end);
+      if (stage===lastClip) return;
+      lastClip=stage;
+      let count=0;
+      item.clips.forEach(([when,excerpt],idx)=>{
+        const known=t>=when;
+        if (known) count++;
+        const b=lines[idx];
+        b.lastChild.textContent=known ? excerpt : "Clip "+(idx+1)+" · Jump to caption";
+        b.classList.toggle("ready",known);
+        b.setAttribute("aria-pressed",String(known && t < (item.clips[idx+1]?.[0] ?? item.recent)));
+      });
+      get("written").textContent=count+" / "+lines.length+" clips";
+      get("present").setAttribute("aria-pressed",String(t>=item.recent));
+      get("answers").hidden=t<item.end;
+      get("reveal").textContent=t<item.end ? "Compare answers →" : "Back to start";
+    },0,item.end);
+  }
+  if (stories.length>1) {
+    get("stories").hidden=false;
+    stories.forEach(({label},i)=>{
+      const b=document.createElement("button");
+      b.textContent=label;
+      b.onclick=()=>selectStory(i);
+      get("stories").append(b);
+    });
+  }
+  selectStory(0);
+})();

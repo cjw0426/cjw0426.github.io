@@ -66,7 +66,7 @@ sup { color: var(--gold); margin-left: .15rem; }
 .actions a.primary { background: var(--gold); border-color: var(--gold); color: #352028; }
 .actions a:hover { box-shadow: inset 0 0 0 1px currentColor; }
 section { padding: clamp(3rem, 7vw, 5.25rem) max(1.5rem, calc((100% - 70rem)/2)); }
-#demo, #data { background: var(--cream); }
+#case-studies, #data { background: var(--cream); }
 #bibtex { border-top: 1px solid var(--line); }
 h2 { font: 700 clamp(30px, 3.2vw, 42px)/1.15 var(--serif); letter-spacing: -.01em; }
 h3 { margin-bottom: .8rem; font: 600 1.35rem/1.3 var(--serif); }
@@ -200,8 +200,8 @@ figure {margin:1.6rem 0 2.1rem}
 figure img {width:100%;height:auto;display:block}
 figcaption {font-size:clamp(.9rem,1.12vw,1rem);color:var(--muted);margin-top:1rem;line-height:1.6}
 figcaption b {color:var(--ink);font-weight:700}
-#demo figure {margin:1rem 0}
-#demo .enlarge {padding:1%;border:1px solid var(--line);border-radius:.55rem}
+#case-studies figure {margin:1rem 0}
+#case-studies .enlarge {padding:1%;border:1px solid var(--line);border-radius:.55rem}
 dialog {border:none;border-radius:.65rem;max-width:96vw;padding:.7rem}
 dialog::backdrop {background:#1c0c18cd}
 dialog form {text-align:right;margin-bottom:.5rem}
@@ -318,13 +318,13 @@ dialog:has(img[data-panel]) img { width: min(45rem, max(36rem, 88vw)); }
 /* Recorded evidence and decoder margins */
 #trace {margin:1.8rem 0 2.4rem;padding-bottom:2rem;border-bottom:1px solid var(--line)}
 #trace-title,.more-cases {font:650 clamp(1.18rem,1.8vw,1.45rem)/1.35 var(--sans);letter-spacing:-.02em}
-#demo .lead {color:var(--muted);max-width:55rem;margin:.5rem 0 1.35rem;font-size:1rem}
+#case-studies .lead {color:var(--muted);max-width:55rem;margin:.5rem 0 1.35rem;font-size:1rem}
 .playback {display:grid;grid-template-columns:1.1fr 1fr;gap:clamp(1.5rem,4vw,4rem);margin-top:2rem}
 .playback>div {min-width:0}
 .monitor {position:relative;overflow:hidden;border-radius:.75rem;background:var(--line)}
-#still,#filmstrip button {aspect-ratio:16/9}
-#still svg,#filmstrip svg {display:block;width:100%;height:100%;overflow:hidden}
-#stamp {color:white;position:absolute;top:.8rem;left:.8rem;border-radius:.32rem;background:#151319cc;padding:.32rem .68rem;font:600 .8rem/1.4 var(--sans);font-variant-numeric:tabular-nums}
+#filmstrip button {aspect-ratio:16/9}
+#filmstrip svg {display:block;width:100%;height:100%;overflow:hidden}
+.stamp {color:white;position:absolute;top:.8rem;left:.8rem;border-radius:.32rem;background:#151319cc;padding:.32rem .68rem;font:600 .8rem/1.4 var(--sans);font-variant-numeric:tabular-nums}
 #filmstrip {display:grid;grid-template-columns:repeat(12,minmax(0,1fr));gap:3px;margin-top:1.1rem}
 #filmstrip button {background:none;border:0;padding:0;min-width:0;overflow:hidden;border-radius:2px;opacity:.72}
 #filmstrip button:hover,#filmstrip button[aria-pressed=true] {opacity:1;outline:2px solid var(--maroon);outline-offset:1px}
@@ -361,7 +361,6 @@ dialog:has(img[data-panel]) img { width: min(45rem, max(36rem, 88vw)); }
 @media(prefers-reduced-motion:no-preference) {
   .intro,.comparison {animation:arrive .55s ease-out both}
   .comparison {animation-delay:.1s}
-  #still svg {animation:arrive .2s ease-out}
   .actions a,.scores a,#trace-choices button {transition:color .18s,background-color .18s,transform .18s}
   .actions a:hover,.scores a:hover {transform:translateY(-2px)}
   #trace-plot polyline {transition:opacity .25s}
@@ -401,4 +400,68 @@ dialog:has(img[data-panel]) img { width: min(45rem, max(36rem, 88vw)); }
 }
 @media(max-width:43rem) {
   nav {gap:.5rem;font-size:clamp(.69rem,3vw,.8rem)}
+}
+
+/* Memory analysis */
+#motivation {padding-bottom:2.2rem}
+#method {border-top:1px solid var(--line)}
+.hypothesis {font:600 clamp(1.18rem,2vw,1.5rem)/1.5 var(--serif);color:var(--maroon-dark);max-width:54rem}
+.hypothesis em {color:var(--maroon)}
+.findings {display:grid;grid-template-columns:repeat(3,1fr);gap:2rem}
+.findings article {border-top:2px solid var(--maroon);padding-top:.85rem}
+.findings h3,.notebook h3,.comparison-qa h3 {font:650 1.04rem/1.35 var(--sans);margin:0 0 .5rem}
+.findings p,.method-grid p {font-size:.98rem;line-height:1.64}
+#demo {border-top:1px solid var(--line)}
+#demo [hidden],.monitor [hidden] {display:none}
+#stories {margin-top:1.3rem}
+#demo .lead {max-width:54rem}
+.cinema,.case-layout {display:grid;grid-template-columns:minmax(0,1.26fr) minmax(0,1fr);gap:clamp(1rem,3vw,2.5rem);align-items:start}
+.monitor video {display:block;width:100%;aspect-ratio:16/9;background:#211e20;cursor:pointer}
+.unsupported {position:absolute;inset:0;padding:2rem;color:white;background:#291826}
+.transport,.film-credit,.book-head,#ask {display:flex;align-items:center;gap:1rem;justify-content:space-between}
+.transport {margin-top:.75rem;font:600 .82rem/1.2 var(--sans);font-variant-numeric:tabular-nums}
+.transport input {margin:0;flex:1;min-width:0;height:36px;accent-color:var(--maroon);cursor:pointer;touch-action:pan-y}
+.transport .toggle {border:none;color:white;background:var(--maroon);border-radius:50%;display:grid;place-items:center;width:38px;height:38px;padding:0;flex:none}
+.transport .toggle:hover,#reveal:hover {background:var(--maroon-dark)}
+.toggle svg {width:18px;height:18px}
+.film-credit {margin-top:1rem;color:var(--muted);font-size:.79rem;flex-wrap:wrap;gap:.4rem}
+.notebook {border:1px solid var(--line);border-radius:.75rem;overflow:hidden}
+.book-head {padding:.84rem 1.1rem;background:#f3f6fc;color:#304b7d;font-size:.8rem}
+.book-head h3 {margin:0}
+#clips button,#present {display:flex;align-items:baseline;gap:1rem;width:100%;border:0;border-top:1px solid #e3e5ec;border-radius:0;text-align:left;padding:.87rem 1.1rem;color:var(--muted);font-size:.9rem;font-weight:450;line-height:1.48}
+#clips button {min-height:4.35rem;align-items:center}
+#clips b {color:#405f8b;min-width:3.5rem;white-space:nowrap;font-size:.82rem;font-variant-numeric:tabular-nums}
+#clips button.ready {color:var(--ink)}
+#clips button:is(:hover,[aria-pressed=true]) {background:#f5f8ff;box-shadow:inset 3px 0 #405f8b}
+.notebook button:focus-visible {outline-offset:-4px}
+#present {color:#914127;font-weight:600;background:#fff8f3}
+#present:is(:hover,[aria-pressed=true]) {background:#ffebdc;box-shadow:inset 3px 0 var(--realtime)}
+#ask {margin-top:1.6rem;border-top:1px solid var(--line);padding-top:1.25rem}
+#ask h3 {margin:.32rem 0 0;font-size:clamp(1.22rem,2vw,1.58rem)}
+#reveal {background:var(--maroon);color:white;flex:none;border:none;padding:.82rem 1.25rem;border-radius:2rem}
+.comparison-qa {display:grid;grid-template-columns:1fr 1fr;gap:1rem;margin-top:1.4rem}
+.comparison-qa>div {background:var(--cream);border-radius:.6rem;padding:1rem 1.25rem;font-size:.98rem}
+.comparison-qa>div+div {background:#edf6f2}
+.comparison-qa>div+div h3 {color:var(--positive)}
+.case-layout {margin-top:1.5rem}
+.case-layout .case-card {grid-template-columns:1fr;gap:1rem;padding:1.15rem;margin:0}
+.case-card #case-question {font-size:1.36rem}
+#conditions button {font-size:.78rem;padding:.42rem .6rem}
+#case-evidence {font-size:.94rem}
+@media(max-width:56rem) {
+  .findings {gap:1.2rem}
+  .cinema,.case-layout {grid-template-columns:1fr}
+  .case-layout .case-card {grid-template-columns:minmax(0,1.2fr) minmax(0,1fr)}
+  #clips button {min-height:3.3rem}
+}
+@media(max-width:48rem) {
+  .bar {flex-wrap:wrap;gap:.25rem;padding-block:.45rem}
+  nav {width:100%;justify-content:space-between;gap:.26rem;font-size:clamp(.67rem,2.85vw,.83rem)}
+  html {scroll-padding-top:6rem}
+  .findings,.comparison-qa,.case-layout .case-card {grid-template-columns:1fr}
+  #ask {align-items:start;flex-direction:column}
+  .transport {gap:.65rem}
+}
+@media(max-width:25rem) {
+  nav a[href="#bibtex"] {display:none}
 }
