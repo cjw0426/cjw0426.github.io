@@ -7,15 +7,16 @@
   <meta property="og:title" content="StreamDuo · Harmonizing Past and Present">
   <meta property="og:description" content="Streaming video understanding with complementary on-policy self-distillation.">
   <meta property="og:type" content="website">
-  <title>StreamDuo · Harmonizing Past and Present</title>
+  <title>StreamDuo · Harmonizing Past and Present: Streaming Video Understanding via Complementary On-Policy Self-Distillation</title>
   <link rel="icon" href="assets/vclab-logo.jpg">
   <link rel="canonical" href="https://cjw0426.github.io/StreamDuo/">
   <meta property="og:image" content="https://cjw0426.github.io/StreamDuo/assets/Fig2-ab.png">
   <link rel="preload" href="assets/fonts/inter.woff2" as="font" type="font/woff2" crossorigin>
   <link rel="preload" href="assets/fonts/playfair-display.woff2" as="font" type="font/woff2" crossorigin>
-  <link rel="stylesheet" href="style.css?v=hero3">
+  <link rel="stylesheet" href="style.css?v=studio2">
   <script defer src="results.js"></script>
-  <script defer src="demo.js?v=panels2"></script>
+  <script defer src="demo.js?v=studio2"></script>
+  <script defer src="trace.js?v=studio2"></script>
 </head>
 <body id="top">
   <a class="skip" href="#main">Skip to content</a>
@@ -23,6 +24,7 @@
     <div class="wrap bar">
       <a class="brand" href="#top"><img src="assets/polyu-logo.png" alt="PolyU"><span>Stream<b>Duo</b></span></a>
       <nav aria-label="Sections">
+        <a href="#trace" hidden>Demo</a>
         <a href="#method">Method</a>
         <a href="#data">Data</a>
         <a href="#results">Results</a>
@@ -41,7 +43,7 @@
           <h1><span class="project-name">Stream<span>Duo</span></span>
             <span class="paper-title">Harmonizing <em>Past and Present</em></span>
           </h1>
-          <p class="subtitle">StreamDuo remembers earlier events through short captions and keeps the latest four frames in view. Two teachers help one reader learn when to use each source.</p>
+          <p class="subtitle">StreamDuo answers questions as a video unfolds. It remembers past events through short captions and reads the latest four frames directly. Two teachers train one reader to use both.</p>
           <div class="actions" id="resources" role="group" aria-label="Project resources">
             <a class="primary" href="#demo"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 4l13 8-13 8Z"/></svg>Case studies</a>
             <a href="#data"><svg viewBox="0 0 24 24" aria-hidden="true"><ellipse cx="12" cy="5" rx="9" ry="3"/><path d="M3 5v14c0 4 18 4 18 0V5M3 12c0 4 18 4 18 0"/></svg>StreamDuo 56K</a>
@@ -49,23 +51,25 @@
           </div>
           <p class="availability">Code, reader adapters and training annotations are pending release.</p>
         </div>
-        <div class="scores" role="group" aria-label="Benchmark results by model size">
-          <a href="#results" data-bench="0">
-            <span>OVO-Bench</span><strong>72.65<small>%</small></strong>
-            <span>StreamDuo-4B</span>
-          </a>
-          <a href="#results" data-bench="1">
-            <span>StreamingBench</span><strong>82.67<small>%</small></strong>
-            <span>StreamDuo-4B</span>
-          </a>
-          <a href="#results" data-bench="0">
-            <span>OVO-Bench</span><strong>74.51<small>%</small></strong>
-            <span>StreamDuo-8B</span>
-          </a>
-          <a href="#results" data-bench="1">
-            <span>StreamingBench</span><strong>83.31<small>%</small></strong>
-            <span>StreamDuo-8B</span>
-          </a>
+        <div class="comparison">
+          <div class="score-heading">
+            <h2>StreamDuo results</h2>
+            <div class="sizes" role="group" aria-label="Reader size" hidden>
+              <button type="button" aria-pressed="false">4B</button>
+              <button type="button" aria-pressed="true">8B</button>
+            </div>
+          </div>
+          <div class="scores" aria-live="polite" aria-atomic="true">
+            <a href="#results" data-bench="0">
+              <span>OVO-Bench</span><strong>74.51%</strong>
+              <span>StreamDuo-8B</span>
+            </a>
+            <a href="#results" data-bench="1">
+              <span>StreamingBench</span><strong>83.31%</strong>
+              <span>StreamDuo-8B</span>
+            </a>
+          </div>
+          <p class="comparison-note" hidden>Gain in percentage points over the training-free reader.</p>
         </div>
       </div>
     </div>
@@ -90,6 +94,35 @@
         </div>
       </div>
     </div>
+    <section id="trace" hidden aria-labelledby="trace-title">
+      <p class="eyebrow">Interactive replay · OVO-Bench</p>
+      <h2 id="trace-title">Where can I keep a new ironed shirt?</h2>
+      <p class="lead">The closet disappears from view. Switch the reader’s memory to see what changes its answer.</p>
+      <div class="playback">
+        <div>
+          <div class="monitor">
+            <div id="still" role="img"></div>
+            <span id="stamp"></span>
+          </div>
+          <div id="filmstrip" role="group" aria-label="Browse representative frames"></div>
+          <div class="timeline"><span>History · 0–23 s</span><span>Recent · 24–27 s</span></div>
+          <p class="explain">Select a frame to inspect it. All four runs share the same question and recent frames.</p>
+        </div>
+        <div class="trace-right">
+          <div id="trace-choices" role="group" aria-label="Memory condition"></div>
+          <div class="readout" aria-live="polite">
+            <p>Final answer <b id="verdict"></b></p>
+            <strong id="prediction"></strong>
+            <p id="reason"></p>
+          </div>
+          <div class="trace-meta"><label for="layer">Decoder layer <b id="layer-id"></b></label><span>Margin for D <strong id="logit"></strong></span></div>
+          <svg id="trace-plot" viewBox="0 0 480 207" role="img" aria-label="Logit margin for the correct answer D across decoder layers 24 to 36"></svg>
+          <input id="layer" type="range" min="24" max="36" value="36">
+        </div>
+      </div>
+      <p class="trace-note">Recorded predictions from the paper. The margin compares D with the strongest alternative at each layer. A positive value favors D. <a href="assets/trace.jpg" target="_blank" rel="noopener">View original figure ↗</a></p>
+    </section>
+
     <section id="method">
       <p class="eyebrow">Method</p>
       <h2>Caption the past. Keep the present in view.</h2>
@@ -147,6 +180,14 @@
       </div>
       <div aria-live="polite" class="finding"><b id="table-number"></b><h3 id="finding"></h3><p id="metric"></p></div>
       <noscript><p class="note">Enable JavaScript to compare the six results tables.</p></noscript>
+      <div class="view-controls" hidden>
+        <div role="group" aria-label="Results display">
+          <button id="table-mode" type="button" aria-pressed="true">Table</button>
+          <button id="chart-mode" type="button" aria-pressed="false">Chart</button>
+        </div>
+        <label id="metric-choice" hidden>Compare by <select id="metric-column"></select></label>
+      </div>
+      <div id="bars" hidden></div>
       <p class="swipe">Scroll horizontally for all task scores.</p>
       <div class="table-wrap" tabindex="0" role="region" aria-label="Full benchmark comparison">
         <table id="scores"><thead></thead><tbody></tbody></table>

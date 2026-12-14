@@ -212,7 +212,69 @@ function showTable(index) {
     });
   }
   table.parentElement.scrollLeft = 0;
+  setupChart(index);
+
 }
+
+// Keep chart and table on the same metric and preserve published precision.
+const metricColumn = byId("metric-column");
+let tableIndex = 0;
+function setupChart(index) {
+  tableIndex = index;
+  const table = tables[index];
+  const labels = table.headers ? table.headers.slice(1) : [...table.tasks, table.total];
+  const offset = table.headers ? 1 : 2;
+  metricColumn.replaceChildren(...labels.map((label,i) => new Option(label,i + offset)));
+  metricColumn.value = String([13,12,2,3,1,2][index]);
+  displayChart(byId("chart-mode").getAttribute("aria-pressed") === "true");
+}
+function displayChart(show) {
+  byId("table-mode").setAttribute("aria-pressed", String(!show));
+  byId("chart-mode").setAttribute("aria-pressed", String(show));
+  byId("bars").hidden = byId("metric-choice").hidden = !show;
+  byId("scores").parentElement.hidden = show;
+  document.querySelector(".swipe").hidden = show;
+  byId("rank-note").hidden = show || !!tables[tableIndex].headers;
+  if (show) drawBars();
+}
+function drawBars() {
+  const column = Number(metricColumn.value);
+  const rows = benchmarks[tableIndex].map(({cells,group}) => ({
+    label: [2,4].includes(tableIndex) ? group + " · " + cells[0] : cells[0],
+    original: cells[column],
+    value: Number(cells[column].replaceAll(",", "")),
+    highlight: group === "StreamDuo" || ["+ Caption memory","Duo Supervision","StreamDuo-8B"].includes(cells[0])
+  }));
+  const reported = rows.filter(row => Number.isFinite(row.value));
+  const lower = tableIndex === 3;
+  const gain = [2,5].includes(tableIndex) && column === 3;
+  const max = lower || gain ? Math.max(...reported.map(row => row.value)) : 100;
+  const note = document.createElement("p");
+  note.textContent = (lower ? "Lower is better." : "Higher is better.") +
+    (reported.length < rows.length ? " Entries without a reported score are omitted." : "");
+  const list = document.createElement("ol");
+  list.setAttribute("aria-label",metricColumn.selectedOptions[0].text);
+  reported.sort((a,b) => lower ? a.value-b.value : b.value-a.value);
+  for (const row of reported) {
+    const item = document.createElement("li");
+    if (row.highlight) item.className = "highlight";
+    const name = document.createElement("span");
+    name.textContent = row.label;
+    const track = document.createElement("div");
+    const fill = document.createElement("div");
+    fill.style.width = (100*row.value/max) + "%";
+    track.append(fill);
+    const label = document.createElement("b");
+    label.textContent = row.original + (lower ? (column===1 ? "" : " s") : gain ? " pp" : "%");
+    item.append(name,track,label);
+    list.append(item);
+  }
+  byId("bars").replaceChildren(note,list);
+}
+metricColumn.addEventListener("change",drawBars);
+byId("table-mode").addEventListener("click",()=>displayChart(false));
+byId("chart-mode").addEventListener("click",()=>displayChart(true));
+document.querySelector(".view-controls").hidden = false;
 
 const viewer = byId("viewer");
 for (const link of document.querySelectorAll(".enlarge")) {
@@ -232,3 +294,30 @@ viewer.addEventListener("click", event => { if (event.target === viewer) viewer.
 buttons("benchmarks", tables.map(table => table.name), showTable);
 document.querySelectorAll("[data-bench]").forEach(link => link.addEventListener("click", () => showTable(Number(link.dataset.bench))));
 showTable(0);
+
+// Use the same table rows for the first-screen comparison and the full results.
+const sizes = document.querySelector(".sizes");
+function compareReaders(size) {
+  const name = "StreamDuo-" + size;
+  for (const button of sizes.querySelectorAll("button")) {
+    button.setAttribute("aria-pressed", String(button.textContent === size));
+  }
+  for (const link of document.querySelectorAll(".scores a")) {
+    const rows = benchmarks[Number(link.dataset.bench)];
+    const score = label => rows.find(row => row.cells[0] === label).cells.at(-1);
+    const result = score(name);
+    const gain = Number(result) - Number(score(name + " (w/o OPSD)"));
+    const unit = document.createElement("small");
+    unit.textContent = "%";
+    link.querySelector("strong").replaceChildren(result, unit);
+    link.lastElementChild.textContent = (gain > 0 ? "+" : "") + gain.toFixed(2) + " pp";
+    link.setAttribute("aria-label", name + " on " + link.firstElementChild.textContent +
+      ", " + result + "%, gain of " + gain.toFixed(2) + " percentage points. View table.");
+  }
+}
+for (const button of sizes.querySelectorAll("button")) {
+  button.addEventListener("click", () => compareReaders(button.textContent));
+}
+compareReaders("8B");
+sizes.hidden = false;
+document.querySelector(".comparison-note").hidden = false;
