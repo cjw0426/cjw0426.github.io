@@ -79,6 +79,11 @@ function showCondition(index) {
 
 function showCase(index) {
   activeCase = index;
+  const asset = ["case_ovo_backward", "case_ovo_realtime", "case_streamingbench", "case_streamingbench_color"][index];
+  byId("case-link").href = byId("case-art").src = "assets/" + asset + ".png";
+  byId("case-art").alt = cases[index].question;
+  write("case-number", "Figure S" + (8 + index));
+  write("case-title", cases[index].label);
   select("cases", index);
   write("case-source", cases[index].source);
   write("case-question", cases[index].question);
@@ -106,7 +111,7 @@ byId("copy").addEventListener("click", async () => {
 
 const tables = [
   {
-    name: "OVO-Bench",
+    name: "OVO-Bench", finding: "StreamDuo-8B reaches 74.51% across past and present.",
     note: "1,468 questions. The overall score gives equal weight to Real-Time Visual Perception and Backward Tracing.",
     columns: ["OCR", "ACR", "ATR", "STU", "FPD", "OJR", "Avg.", "EPM", "ASI", "HLD", "Avg."],
     tasks: ["Optical Character Recognition", "Action Recognition", "Attribute Recognition", "Spatial Understanding", "Future Prediction", "Object Recognition", "Real-Time average", "Episodic Memory", "Action Sequence Identification", "Hallucination Detection", "Backward average"],
@@ -114,15 +119,26 @@ const tables = [
     total: "Avg."
   },
   {
-    name: "StreamingBench",
+    name: "StreamingBench", finding: "StreamDuo-8B achieves 83.31% on real-time video understanding.",
     note: "2,498 questions. ALL reports accuracy across the Real-Time Visual Understanding split.",
     columns: ["OP", "CR", "CS", "ATP", "EU", "TR", "PR", "SU", "ACP", "CT"],
     tasks: ["Object Perception", "Causal Reasoning", "Clips Summarization", "Attribute Perception", "Event Understanding", "Text-Rich Understanding", "Prospective Reasoning", "Spatial Understanding", "Action Perception", "Counting"],
     groups: [["Real-Time Visual Understanding", 10]],
     total: "ALL"
-  }
+  },
+  {name: "Input ablation", finding: "Caption memory gives the highest accuracy at both model sizes.",
+   note: "OVO-Bench accuracy (%). Gain measures the change in percentage points after Duo Supervision. All inputs include the same four recent frames.",
+   headers: ["Inference input", "Training-free", "+ Duo Supervision", "Gain (pp)"]},
+  {name: "Efficiency", finding: "StreamDuo-8B answers in 0.68 seconds with precomputed captions.",
+   note: "Answer stage only. Mean of ten runs on one 360-second OVO-Bench sample. TTFT measures time to the first token. Lower is better.",
+   headers: ["Method", "Context tokens", "TTFT (s)", "QA (s)"]},
+  {name: "Teacher ablation", finding: "Separate teachers outperform a joint teacher at 4B and 8B.",
+   note: "Accuracy (%). H uses historical captions and R uses recent frames. The joint teacher sees both inputs together.",
+   headers: ["Teacher", "OVO-Bench", "StreamingBench"]},
+  {name: "Backbones", finding: "Duo Supervision improves all 11 tested backbones.",
+   note: "OVO-Bench accuracy (%). Gains range from 0.19 to 4.79 percentage points across Qwen and InternVL models.",
+   headers: ["Backbone", "Training-free", "+ Duo Supervision", "Gain (pp)"]}
 ];
-let activeBenchmark = 0;
 
 function columnTag(text, attributes = {}) {
   const cell = document.createElement("th");
@@ -132,13 +148,21 @@ function columnTag(text, attributes = {}) {
 }
 
 function showTable(index) {
-  activeBenchmark = index;
+  const config = tables[index];
+  write("finding", config.finding);
+  write("table-number", "Table " + (index + 1));
+  byId("rank-note").hidden = Boolean(config.headers);
+  byId("tasks").parentElement.hidden = Boolean(config.headers);
   select("benchmarks", index);
   const { name, note, columns, tasks, groups, total } = tables[index];
   write("metric", note);
   const table = byId("scores");
-  table.setAttribute("aria-label", name + " accuracy (%)");
+  table.setAttribute("aria-label", name);
   table.tHead.replaceChildren();
+  table.classList.toggle("compact", Boolean(config.headers));
+  if (config.headers) {
+    table.tHead.insertRow().append(...config.headers.map(label => columnTag(label, { scope: "col" })));
+  } else {
   const groupRow = table.tHead.insertRow();
   groupRow.append(columnTag("Model", { rowspan: 2, scope: "col" }));
   groupRow.append(columnTag("Video input", { rowspan: 2, scope: "col" }));
@@ -158,6 +182,7 @@ function showTable(index) {
     return pair;
   }));
 
+  }
   const body = table.tBodies[0];
   body.replaceChildren();
   let lastGroup = "Reference";
@@ -174,6 +199,7 @@ function showTable(index) {
     }
     const row = body.insertRow();
     if (group === "StreamDuo") row.className = cells[0].includes("w/o") ? "base" : "ours";
+    if (config.headers && ["+ Caption memory", "StreamDuo-8B", "Duo Supervision"].includes(cells[0])) row.className = "ours";
     cells.forEach((value, position) => {
       const cell = position === 0 ? columnTag(value, { scope: "row" }) : document.createElement("td");
       cell.textContent = value;
@@ -184,20 +210,19 @@ function showTable(index) {
   table.parentElement.scrollLeft = 0;
 }
 
-byId("csv").addEventListener("click", () => {
-  const { name, columns, tasks, total } = tables[activeBenchmark];
-  const columnNames = columns.map((label, position) => label === "Avg." ? tasks[position] : label);
-  const rows = [
-    ["Group", "Model", "Video input", ...columnNames, total],
-    ...benchmarks[activeBenchmark].map(row => [row.group, ...row.cells])
-  ];
-  const csv = rows.map(row => row.map(value => '"' + value.replaceAll('"', '""') + '"').join(",")).join("\r\n");
-  const link = document.createElement("a");
-  link.href = URL.createObjectURL(new Blob(["\uFEFF", csv], { type: "text/csv;charset=utf-8" }));
-  link.download = name + ".csv";
-  link.click();
-  setTimeout(() => URL.revokeObjectURL(link.href), 1000);
-});
+const viewer = byId("viewer");
+for (const link of document.querySelectorAll(".enlarge")) {
+  link.addEventListener("click", event => {
+    if (!viewer.showModal || event.metaKey || event.ctrlKey) return;
+    event.preventDefault();
+    const image = viewer.querySelector("img");
+    image.src = link.href;
+    image.alt = link.querySelector("img").alt;
+    viewer.showModal();
+    image.parentElement.scrollTo(0, 0);
+  });
+}
+viewer.addEventListener("click", event => { if (event.target === viewer) viewer.close(); });
 
 buttons("benchmarks", tables.map(table => table.name), showTable);
 document.querySelectorAll("[data-bench]").forEach(link => link.addEventListener("click", () => showTable(Number(link.dataset.bench))));

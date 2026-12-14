@@ -8,6 +8,9 @@
   <meta property="og:description" content="Streaming video understanding with complementary on-policy self-distillation.">
   <meta property="og:type" content="website">
   <title>StreamDuo · Harmonizing Past and Present</title>
+  <link rel="icon" href="assets/vclab-logo.jpg">
+  <link rel="canonical" href="https://cjw0426.github.io/StreamDuo/">
+  <meta property="og:image" content="https://cjw0426.github.io/StreamDuo/assets/Fig2.png">
   <link rel="stylesheet" href="style.css">
   <script defer src="results.js"></script>
   <script defer src="demo.js"></script>
@@ -16,10 +19,10 @@
   <a class="skip" href="#main">Skip to content</a>
   <header>
     <div class="wrap bar">
-      <a class="brand" href="#top">Stream<b>Duo</b></a>
+      <a class="brand" href="#top"><img src="assets/polyu-logo.png" alt="PolyU"><span>Stream<b>Duo</b></span></a>
       <nav aria-label="Sections">
         <a href="#method">Method</a>
-        <a href="#demo">Case studies</a>
+        <a href="#demo">Cases</a>
         <a href="#results">Results</a>
         <a href="#data">Data</a>
         <a href="#resources">Resources</a>
@@ -28,10 +31,22 @@
   </header>
   <main id="main">
     <div class="hero">
+      <img class="tower" src="assets/tower.jpg" alt="" fetchpriority="high">
       <div class="wrap stage">
+        <div class="project-name">Stream<span>Duo</span></div>
+        <h1>Harmonizing<br>Past and Present</h1>
+        <p class="subtitle">Streaming Video Understanding via Complementary <span style="white-space:nowrap">On-Policy</span> Self-Distillation</p>
+        <div class="actions">
+          <a class="primary" href="#method">Method ↓</a>
+          <a href="#demo">Case studies</a>
+          <a href="#results">Results</a>
+        </div>
+      </div>
+      <a class="credit" href="https://github.com/PolyU-VCLab/WorldGround3D-page">Jockey Club Innovation Tower · PolyU</a>
+    </div>
+    <div class="researchers">
+      <div class="wrap byline">
         <div>
-          <h1>Harmonizing<br>Past and Present</h1>
-          <p class="subtitle">Streaming Video Understanding via Complementary On-Policy Self-Distillation</p>
           <ul class="authors" aria-label="Authors">
             <li>Junwei Chen<sup>1,2†</sup></li>
             <li>Jinrui Zhang<sup>1,2†</sup></li>
@@ -43,38 +58,27 @@
             <span><sup>2</sup> OPPO Research Institute</span>
           </p>
           <p class="author-note">† Equal contribution · ★ Corresponding author</p>
-          <div class="actions">
-            <a class="primary" href="#results">View results ↓</a>
-            <a href="#demo">Explore case studies</a>
-          </div>
         </div>
-        <div class="hero-visual">
-          <div class="hero-inputs">
-            <div class="hero-history"><strong>Caption memory</strong><small>Earlier observations</small>
-              <div class="caption-lines" aria-hidden="true"><span></span><span></span><span></span></div>
-            </div>
-            <div class="hero-recent"><strong>Recent frames</strong><small>Current observations</small>
-              <div class="frame-slots" aria-hidden="true"><span></span><span></span><span></span><span></span></div>
-            </div>
-          </div>
-          <div class="hero-reader"><span aria-hidden="true">↓</span> <strong>StreamDuo reader</strong></div>
-          <table class="hero-scores">
-            <caption>Reported headline accuracy</caption>
-            <thead><tr><th scope="col">Model</th><th scope="col">OVO-Bench</th><th scope="col">StreamingBench</th></tr></thead>
-            <tbody>
-              <tr><th scope="row">StreamDuo-4B</th><td><a href="#results" data-bench="0">72.65%</a></td><td><a href="#results" data-bench="1">82.67%</a></td></tr>
-              <tr><th scope="row">StreamDuo-8B</th><td><a href="#results" data-bench="0">74.51%</a></td><td><a href="#results" data-bench="1">83.31%</a></td></tr>
-            </tbody>
-          </table>
+        <div class="logos">
+          <img src="assets/polyu-logo.png" alt="The Hong Kong Polytechnic University">
+          <img src="assets/vclab-logo.jpg" alt="PolyU Visual Computing Lab">
         </div>
       </div>
+    </div>
+    <div class="wrap highlights">
+      <a href="#results" data-bench="0"><strong>74.51<small>%</small></strong> OVO-Bench <span>8B</span></a>
+      <a href="#results" data-bench="1"><strong>83.31<small>%</small></strong> StreamingBench <span>8B</span></a>
+      <a href="#data"><strong>56,081</strong> Training questions</a>
     </div>
 
     <section id="method">
       <p class="eyebrow">Method</p>
       <h2>Caption the past. Keep the present in view.</h2>
       <p class="lead">StreamDuo answers questions using only observations available at query time. Independent clip captions retain earlier events, while the latest four frames preserve visual details.</p>
-      <img class="overview" src="overview.svg" width="960" height="238" alt="Earlier frames produce captions. Recent frames go directly to the reader alongside the captions and question.">
+      <figure>
+        <a class="enlarge" href="assets/Fig2.png"><img src="assets/Fig2.png" width="1840" height="851" alt="StreamDuo inference, dual teacher views, distillation and evidence-based routing"></a>
+        <figcaption><b>Figure 2</b> StreamDuo uses different views to supervise a single reader. <span>Enlarge ↗</span></figcaption>
+      </figure>
       <div class="method-grid">
         <article>
           <h3>Training-free inference</h3>
@@ -85,6 +89,10 @@
           <p>The student sees raw historical and recent frames during training. The frozen History teacher reads captions, and the frozen Realtime teacher sees recent frames. The paper uses reverse KL at the first answer position for each assigned view. Both-view examples average the two losses.</p>
         </article>
       </div>
+      <figure>
+        <a class="enlarge" href="assets/Fig1.png"><img src="assets/Fig1.png" loading="lazy" width="1840" height="347" alt="Layer-wise logit margins, probe gains and attention on OVO-Bench"></a>
+        <figcaption><b>Figure 1</b> With the same four recent frames, caption memory strengthens recall and concentrates attention on recent observations. <span>Enlarge ↗</span></figcaption>
+      </figure>
     </section>
 
     <section id="demo">
@@ -93,6 +101,10 @@
       <p class="lead">Compare recorded predictions from the training-free StreamDuo-4B reader. The original and edited captions use identical recent frames.</p>
       <div id="cases" class="button-group" role="group" aria-label="Choose a case"></div>
       <noscript><p class="note">Enable JavaScript to switch cases and inspect the recorded predictions.</p></noscript>
+      <figure>
+        <a class="enlarge" id="case-link" href="assets/case_ovo_backward.png"><img id="case-art" loading="lazy" src="assets/case_ovo_backward.png" width="1840" height="921" alt="Hat rack"></a>
+        <figcaption><b id="case-number">Figure S8</b> <span id="case-title">Hat rack</span> <span>Enlarge ↗</span></figcaption>
+      </figure>
       <div class="case-card" aria-live="polite">
         <div>
           <p id="case-source" class="case-source"></p>
@@ -112,19 +124,19 @@
     </section>
 
     <section id="results">
-      <p class="eyebrow">Tables 1 and 2</p>
-      <h2>Benchmark results</h2>
+      <p class="eyebrow">Experiments · Tables 1–6</p>
+      <h2>Results and ablations</h2>
       <div class="bench-bar">
-        <div id="benchmarks" class="button-group" role="group" aria-label="Select a benchmark"></div>
-        <button id="csv" type="button">Download CSV</button>
+        <div id="benchmarks" class="button-group" role="group" aria-label="Choose a results table"></div>
+
       </div>
-      <p id="metric"></p>
-      <noscript><p class="note">Enable JavaScript to compare the complete benchmark tables and download CSV.</p></noscript>
+      <div aria-live="polite" class="finding"><b id="table-number"></b><h3 id="finding"></h3><p id="metric"></p></div>
+      <noscript><p class="note">Enable JavaScript to compare the six results tables.</p></noscript>
       <p class="swipe">Scroll horizontally for all task scores.</p>
       <div class="table-wrap" tabindex="0" role="region" aria-label="Full benchmark comparison">
         <table id="scores"><thead></thead><tbody></tbody></table>
       </div>
-      <p class="note">Accuracy is in percent. <b>Bold</b> and <u>underlined</u> scores follow the paper’s highlights. A dash indicates an unreported value.</p>
+      <p id="rank-note" class="note">Accuracy is in percent. <b>Bold</b> and <u>underlined</u> scores follow the paper’s highlights. A dash indicates an unreported value.</p>
       <details><summary>Task abbreviations</summary><dl id="tasks"></dl></details>
     </section>
 
@@ -145,7 +157,7 @@
       <dl class="resource-grid">
         <div><dt><a href="#method">Code and models</a></dt><dd>Inference code, training scripts and reader adapters are pending release.</dd></div>
         <div><dt><a href="#data">StreamDuo 56K</a></dt><dd>Explore the three supervision routes. Annotations are pending release.</dd></div>
-        <div><dt><a href="#results">Benchmark results</a></dt><dd>Select a benchmark and download the comparison table as a CSV file.</dd></div>
+        <div><dt><a href="#results">Benchmark results</a></dt><dd>Compare both benchmarks, ablations, latency and backbone transfer.</dd></div>
       </dl>
       <div id="bibtex" class="citation">
         <div><h3>BibTeX</h3><button id="copy" type="button">Copy BibTeX</button></div>
@@ -159,6 +171,10 @@
       </div>
     </section>
   </main>
+  <dialog id="viewer" aria-label="Enlarged paper figure">
+    <form method="dialog"><button aria-label="Close figure">Close ×</button></form>
+    <div><img alt=""></div>
+  </dialog>
   <footer>
     <div class="wrap footer-inner">
       <p>StreamDuo · The Hong Kong Polytechnic University · OPPO Research Institute</p>
