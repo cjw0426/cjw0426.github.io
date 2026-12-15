@@ -16,7 +16,7 @@
   <link rel="stylesheet" href="style.css?v=resources11">
   <script defer src="results.js"></script>
   <script defer src="player.js?v=sound9"></script>
-  <script defer src="demo.js?v=paper6"></script>
+  <script defer src="demo.js?v=paper7"></script>
   <script defer src="trace.js?v=arial6"></script>
 </head>
 <body id="top">
@@ -31,7 +31,6 @@
         <a href="#data">Data</a>
         <a href="#results">Results</a>
         <a href="#case-studies">Cases</a>
-        <a href="#bibtex">BibTeX</a>
       </nav>
     </div>
   </header>
@@ -49,7 +48,6 @@
           <div class="actions" id="resources" role="group" aria-label="Project resources">
             <a class="primary" href="#demo"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 4l13 8-13 8Z"/></svg>Demo</a>
             <a href="https://github.com/cjw0426/StreamDuo" aria-describedby="access"><img src="assets/github.svg" alt="">Code</a>
-            <a href="#bibtex"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 3h10l4 4v14H5ZM9 11h6m-6 5h5"/></svg>BibTeX</a>
             <a href="https://huggingface.co/cjw0426/StreamDuo-4B" aria-describedby="access"><img src="assets/huggingface.svg" alt="">4B Model</a>
             <a href="https://huggingface.co/cjw0426/StreamDuo-8B" aria-describedby="access"><img src="assets/huggingface.svg" alt="">8B Model</a>
             <a href="https://huggingface.co/datasets/cjw0426/StreamDuo-56K" aria-describedby="access"><img src="assets/huggingface.svg" alt="">56K Data</a>
@@ -274,18 +272,6 @@
       <p class="note">The logit margin is the correct option’s score minus its strongest competitor’s at the final layer. These four examples show that the reader relies on caption content before distillation. They do not measure how often predictions reverse or the effect of training.</p>
     </section>
 
-    <aside id="bibtex" class="wrap" aria-label="Citation">
-      <div class="citation">
-        <div><h2>BibTeX</h2><button id="copy" type="button">Copy BibTeX</button></div>
-        <pre id="citation">@misc{chen2026streamduo,
-  title = {Harmonizing Past and Present: Streaming Video Understanding via Complementary On-Policy Self-Distillation},
-  author = {Chen, Junwei and Zhang, Jinrui and Qi, Zhiyuan and Zhang, Lei},
-  year = {2026},
-  note = {Preprint}
-}</pre>
-        <small id="copy-status" role="status"></small>
-      </div>
-    </aside>
   </main>
   <dialog id="viewer" aria-label="Enlarged paper figure">
     <form method="dialog"><button aria-label="Close figure">Close ×</button></form>
