@@ -106,21 +106,6 @@ buttons("cases", cases.map(example => example.label), showCase);
 buttons("conditions", conditionNames, showCondition);
 showCase(0);
 
-byId("copy").addEventListener("click", async () => {
-  const citation = byId("citation");
-  try {
-    await navigator.clipboard.writeText(citation.textContent);
-    write("copy-status", "BibTeX copied.");
-  } catch {
-    const range = document.createRange();
-    range.selectNodeContents(citation);
-    const selection = window.getSelection();
-    selection.removeAllRanges();
-    selection.addRange(range);
-    write("copy-status", "BibTeX selected. Copy it using your keyboard or browser menu.");
-  }
-});
-
 const tables = [
   {
     name: "OVO-Bench", finding: "StreamDuo improves historical recall while maintaining real-time perception.",
