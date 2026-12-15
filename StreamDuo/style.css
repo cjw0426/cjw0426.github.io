@@ -347,8 +347,8 @@ dialog:has(img[data-panel]) img { width: min(45rem, max(36rem, 88vw)); }
 #reason {min-height:3.1em}
 .trace-meta {border-top:1px solid var(--line);display:flex;justify-content:space-between;padding-top:1rem;font-size:.84rem;font-variant-numeric:tabular-nums}
 #layer-id,#logit {color:var(--series);margin-left:.25rem}
+#trace-choices button,.trace-meta,#bars,#results table {font-family:Arial,Helvetica,sans-serif}
 #trace-plot {width:100%;display:block;cursor:crosshair;touch-action:pan-y}
-#trace-plot text {fill:var(--muted);font:12px var(--sans)}
 #layer {display:block;width:87.5%;margin:.2rem 0 0 7.29%;accent-color:var(--series);cursor:pointer}
 .trace-note {margin-top:1.4rem;font-size:.82rem}
 @media(max-width:55rem) {
@@ -357,7 +357,6 @@ dialog:has(img[data-panel]) img { width: min(45rem, max(36rem, 88vw)); }
   .timeline {display:flex;justify-content:space-between}
   .timeline span {border:0}
   #trace-choices button {font-size:clamp(.72rem,3.2vw,.86rem);padding:.6rem .5rem;gap:.35rem}
-  #trace-plot text {font-size:15px}
   .trace-meta {font-size:.77rem}
   #reason {min-height:4.65em}
 }

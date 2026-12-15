@@ -133,15 +133,9 @@
   const Y = n => 96 - n*6.7;
   for (const v of [-10,-5,0,5,10]) {
     plot.append(svg("line",{x1:35,x2:455,y1:Y(v),y2:Y(v),stroke:v?"#ded5d0":"#968b92"}));
-    const tick=svg("text",{x:25,y:Y(v)+4,"text-anchor":"end"});
-    tick.textContent=v;
-    plot.append(tick);
   }
-  for(let i=0;i<=12;i+=2) {
-    const tick=svg("text",{x:X(i),y:197,"text-anchor":"middle"});
-    tick.textContent=i+24;
-    plot.append(tick);
-  }
+  // Fixed Arial tick labels share the same viewBox as the interactive traces.
+  plot.append(svg("image",{href:"assets/trace-ticks.svg",width:480,height:207,"aria-hidden":"true"}));
   const paths = series.map(({color},i)=>{
     const path=svg("polyline",{points:margins.map((r,j)=>X(j)+","+Y(r[i])).join(" "),fill:"none",
       stroke:color,"stroke-width":2.5,"stroke-linejoin":"round","stroke-dasharray":["none","8 5","2 4","10 4 2 4"][i]});
