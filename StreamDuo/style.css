@@ -64,7 +64,7 @@ sup { color: var(--gold); margin-left: .15rem; }
 .affiliations { display: flex; flex-wrap: wrap; gap: .15rem .8rem; margin: 0 0 .25rem; font-size: .8rem; }
 .affiliations sup { margin-left: 0; }
 .author-note { font-size: .76rem; color: #f1dedc; }
-.actions { display: flex; gap: .7rem; flex-wrap: wrap; margin-top: 1.55rem; }
+.actions { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: .55rem; max-width: 26rem; margin-top: 1.55rem; }
 .actions a { color: inherit; border: 1px solid #fff7; border-radius: .4rem; padding: .62rem .9rem; font-size: .86rem; font-weight: 700; text-decoration: none; }
 .actions a.primary { background: var(--gold); border-color: var(--gold); color: #352028; }
 .actions a:hover { box-shadow: inset 0 0 0 1px currentColor; }
@@ -164,9 +164,10 @@ header::after {content:""; display:block; height:3px; background:linear-gradient
 .subtitle {margin-top:1rem;line-height:1.6;color:#fff9f5;text-wrap:pretty}
 .subtitle strong {color:#ffe2ad;font-weight:650}
 .actions a {display:inline-flex;align-items:center;justify-content:center;gap:.48rem;background:#15111699}
+.actions img {width:1.38em;height:1.38em;object-fit:contain}
 .actions svg {width:1.1em;height:1.1em;stroke:currentColor;stroke-width:1.8;fill:none;stroke-linejoin:round}
 .actions .primary svg {fill:currentColor}
-.availability {margin-top:.8rem;color:#f4e5db;font-size:.8rem}
+.availability {max-width:28rem;margin-top:.72rem;color:#f4e5db;font-size:.8rem;line-height:1.5}
 .comparison {padding:clamp(1rem,1.7vw,1.6rem);border:1px solid #ffffff4d;border-top:3px solid var(--gold);border-radius:1rem;background:#171216c9;backdrop-filter:blur(14px);box-shadow:0 14px 36px #16081140}
 .score-heading {display:flex;justify-content:space-between;align-items:center;gap:.5rem}
 .score-heading h2 {font:650 1.05rem/1.3 var(--sans);letter-spacing:-.015em}
@@ -293,8 +294,7 @@ dialog:has(img[data-panel]) img { width: min(45rem, max(36rem, 88vw)); }
   .stage {gap:3%;grid-template-columns:minmax(0,1.1fr) minmax(0,1fr)}
   .scores span:first-child {font-size:.84rem}
   .actions {gap:.4rem}
-  .actions a {font-size:.8rem;padding:.55rem}
-  .actions svg {display:none}
+  .actions a {font-size:.8rem;padding:.55rem .12rem;gap:.32rem}
 }
 @media(max-width:48rem) {
   .stage {grid-template-columns:1fr;gap:1.65rem;padding-block:2.4rem}
@@ -312,8 +312,7 @@ dialog:has(img[data-panel]) img { width: min(45rem, max(36rem, 88vw)); }
   .hero .eyebrow {font-size:.65rem}
   .subtitle {font-size:.96rem}
   .actions {margin-top:1.1rem}
-  .actions a {flex:auto;font-size:.77rem}
-  .actions svg {display:none}
+  .actions a {font-size:.77rem;padding:.6rem .1rem;gap:.25rem}
   .availability {font-size:.74rem}
   .tower {object-position:65% center}
 }
@@ -501,4 +500,8 @@ dialog:has(img[data-panel]) img { width: min(45rem, max(36rem, 88vw)); }
   #movie-player .transport output {white-space:nowrap}
   .sound input {width:2.65rem}
   .film-credit,.clue-line {font-size:.75rem}
+}
+
+@media (max-width: 22rem) {
+  .actions {grid-template-columns: repeat(2, minmax(0, 1fr))}
 }

@@ -13,7 +13,7 @@
   <meta property="og:image" content="https://cjw0426.github.io/StreamDuo/assets/Fig2-ab.png">
   <link rel="preload" href="assets/fonts/inter.woff2" as="font" type="font/woff2" crossorigin>
   <link rel="preload" href="assets/fonts/playfair-display.woff2" as="font" type="font/woff2" crossorigin>
-  <link rel="stylesheet" href="style.css?v=arial10">
+  <link rel="stylesheet" href="style.css?v=resources11">
   <script defer src="results.js"></script>
   <script defer src="player.js?v=sound9"></script>
   <script defer src="demo.js?v=paper6"></script>
@@ -47,11 +47,14 @@
           </h1>
           <p class="subtitle">StreamDuo pairs compact <strong>caption memory</strong> for past events with <strong>raw recent frames</strong> for fine-grained perception. Duo Supervision distills these complementary views into a single reader through on-policy self-distillation.</p>
           <div class="actions" id="resources" role="group" aria-label="Project resources">
-            <a class="primary" href="#demo"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 4l13 8-13 8Z"/></svg>Explore demo</a>
-            <a href="#data"><svg viewBox="0 0 24 24" aria-hidden="true"><ellipse cx="12" cy="5" rx="9" ry="3"/><path d="M3 5v14c0 4 18 4 18 0V5M3 12c0 4 18 4 18 0"/></svg>StreamDuo 56K</a>
+            <a class="primary" href="#demo"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 4l13 8-13 8Z"/></svg>Demo</a>
+            <a href="https://github.com/cjw0426/StreamDuo" aria-describedby="access"><img src="assets/github.svg" alt="">Code</a>
             <a href="#bibtex"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 3h10l4 4v14H5ZM9 11h6m-6 5h5"/></svg>BibTeX</a>
+            <a href="https://huggingface.co/cjw0426/StreamDuo-4B" aria-describedby="access"><img src="assets/huggingface.svg" alt="">4B Model</a>
+            <a href="https://huggingface.co/cjw0426/StreamDuo-8B" aria-describedby="access"><img src="assets/huggingface.svg" alt="">8B Model</a>
+            <a href="https://huggingface.co/datasets/cjw0426/StreamDuo-56K" aria-describedby="access"><img src="assets/huggingface.svg" alt="">56K Data</a>
           </div>
-          <p class="availability">Code, reader adapters and training annotations are pending release.</p>
+          <p class="availability" id="access">Code, models and data require an authorized account.</p>
         </div>
         <div class="comparison">
           <div class="score-heading">
@@ -71,7 +74,7 @@
               <span>StreamDuo-8B</span>
             </a>
           </div>
-          <p class="comparison-note" hidden>Gains over our SimpleStream reproduction with the same Qwen3-VL backbone and four recent frames.</p>
+          <p class="comparison-note" hidden>Gains over our four-frame SimpleStream reproduction at the same Qwen3-VL model size.</p>
         </div>
       </div>
     </div>
